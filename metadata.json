@@ -1,0 +1,6 @@
+{
+  "name": "PKBM Bintang Kabupaten Tangerang",
+  "description": "Sistem informasi resmi dan formulir pra-pendaftaran satu pintu PKBM Bintang, Kecamatan Tigaraksa, Kabupaten Tangerang.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,126 @@
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  buildPreviewCookieOptions,
+  isSameOriginHeaders,
+  PREVIEW_SESSION_COOKIE,
+  signPreviewSessionToken,
+} from '@/lib/auth/session';
+import { getPreviewStore, verifyPasswordScrypt } from '@/lib/preview/store';
+import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { loginSchema } from '@/lib/validation/admin';
+
+export async function POST(req: NextRequest) {
+  if (!isSameOriginHeaders(req.headers)) {
+    return NextResponse.json(
+      { ok: false, message: 'Asal permintaan masuk tidak diizinkan.' },
+      { status: 403 }
+    );
+  }
+  let rawBody: unknown;
+  try {
+    rawBody = await req.json();
+  } catch {
+    return NextResponse.json(
+      { ok: false, message: 'Format permintaan masuk tidak valid.' },
+      { status: 400 }
+    );
+  }
+
+  const parsed = loginSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { ok: false, message: 'Email atau kata sandi tidak sesuai.' },
+      { status: 400 }
+    );
+  }
+
+  const email = parsed.data.email.trim().toLowerCase();
+  const password = parsed.data.password;
+
+  if (await isSupabaseSchemaReady()) {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) {
+      return NextResponse.json(
+        { ok: false, message: 'Konfigurasi layanan autentikasi belum siap.' },
+        { status: 500 }
+      );
+    }
+
+    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInError || !signInData.user) {
+      return NextResponse.json(
+        { ok: false, message: 'Email atau kata sandi tidak sesuai.' },
+        { status: 401 }
+      );
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('id, nama, peran, aktif')
+      .eq('id', signInData.user.id)
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      await supabase.auth.signOut();
+      return NextResponse.json(
+        { ok: false, message: 'Email atau kata sandi tidak sesuai.' },
+        { status: 401 }
+      );
+    }
+
+    if (!profile.aktif) {
+      await supabase.auth.signOut();
+      return NextResponse.json(
+        {
+          ok: false,
+          message: 'Akun Anda berstatus nonaktif dan tidak dapat masuk. Hubungi admin lembaga.',
+        },
+        { status: 403 }
+      );
+    }
+
+    return NextResponse.json({
+      ok: true,
+      user: {
+        id: profile.id,
+        nama: profile.nama,
+        peran: profile.peran,
+      },
+    });
+  }
+
+  const store = getPreviewStore();
+  const user = store.users.find((item) => item.email.toLowerCase() === email);
+  if (!user || !verifyPasswordScrypt(password, user.passwordSalt, user.passwordHash)) {
+    return NextResponse.json(
+      { ok: false, message: 'Email atau kata sandi tidak sesuai.' },
+      { status: 401 }
+    );
+  }
+
+  if (!user.aktif) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: 'Akun Anda berstatus nonaktif dan tidak dapat masuk. Hubungi admin lembaga.',
+      },
+      { status: 403 }
+    );
+  }
+
+  const token = signPreviewSessionToken(user.id, user.peran);
+  const res = NextResponse.json({
+    ok: true,
+    user: {
+      id: user.id,
+      nama: user.nama,
+      peran: user.peran,
+    },
+  });
+  res.cookies.set(PREVIEW_SESSION_COOKIE, token, buildPreviewCookieOptions(req));
+  return res;
+}
