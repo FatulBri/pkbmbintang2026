@@ -28,13 +28,20 @@ export default async function InformasiPendaftaranPage() {
             <Link
               href="/daftar"
               data-testid="info-cta-daftar"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] bg-hijau px-6 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+              className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-6 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
             >
               Isi Formulir Pra-Pendaftaran
             </Link>
             <Link
+              href="/daftar/cek-status"
+              data-testid="info-cta-cek-status"
+              className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-[4px] border border-ungu px-5 py-3 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
+            >
+              Cek Status Pendaftaran
+            </Link>
+            <Link
               href="/kontak"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] border border-ungu px-5 py-3 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
+              className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-[4px] border border-garis px-5 py-3 text-sm font-semibold text-tinta transition-colors duration-150 hover:border-tinta"
             >
               Hubungi Pengurus
             </Link>

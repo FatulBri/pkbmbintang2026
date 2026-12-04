@@ -43,6 +43,15 @@ export default async function DaftarPage({
             >
               Lihat informasi pendaftaran
             </Link>
+            {' · '}
+            Sudah mendaftar?{' '}
+            <Link
+              href="/daftar/cek-status"
+              data-testid="daftar-link-cek-status"
+              className="font-semibold text-ungu underline underline-offset-4 hover:text-hijau"
+            >
+              Cek status pendaftaran
+            </Link>
             .
           </p>
         </div>

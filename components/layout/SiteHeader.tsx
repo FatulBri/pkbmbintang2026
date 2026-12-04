@@ -48,12 +48,12 @@ export function SiteHeader() {
   return (
     <header className="border-b border-garis bg-kertas">
       <div className="h-1 w-full bg-hijau" />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:gap-8">
+      <div className="mx-auto flex min-h-[68px] max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:gap-8">
         {/* Zona 1: Wordmark + Logo */}
         <Link
           href="/"
           data-testid="nav-logo"
-          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-serif text-lg font-semibold text-ungu transition-colors duration-150 hover:text-hijau sm:text-xl"
+          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-serif text-lg font-semibold tracking-[-0.01em] text-ungu transition-colors duration-150 hover:text-hijau sm:text-xl"
         >
           <BrandLogo size="sm" />
           <span>PKBM Bintang</span>
@@ -62,7 +62,7 @@ export function SiteHeader() {
         {/* Zona 2: Navigasi Desktop */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-5 text-sm font-medium text-tinta lg:flex"
+          className="hidden items-center gap-5 text-[14px] font-medium text-tinta lg:flex xl:gap-6"
         >
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href);
@@ -72,10 +72,10 @@ export function SiteHeader() {
                 href={item.href}
                 data-testid={item.testId}
                 aria-current={active ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 border-b-2 py-1 transition-colors duration-150 ${
+                className={`whitespace-nowrap shrink-0 border-b-2 py-1.5 transition-colors duration-150 ${
                   active
                     ? 'border-hijau font-semibold text-hijau'
-                    : 'border-transparent text-tinta hover:border-hijau hover:text-hijau'
+                    : 'border-transparent text-tinta-redup hover:border-hijau hover:text-tinta'
                 }`}
               >
                 {item.label}
@@ -89,7 +89,7 @@ export function SiteHeader() {
           <Link
             href="/daftar"
             data-testid="nav-cta-daftar"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-4 py-2 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap sm:px-5"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-4 py-2 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap sm:px-5"
           >
             Daftar
           </Link>
@@ -101,7 +101,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-tinta text-tinta transition-colors duration-150 hover:bg-kertas-gelap lg:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-garis bg-white text-tinta transition-colors duration-150 hover:border-tinta hover:bg-kertas-gelap lg:hidden"
           >
             {menuOpen ? (
               <X className="h-5 w-5" strokeWidth={1.75} />

@@ -7,32 +7,73 @@ import {
   signPreviewSessionToken,
 } from '@/lib/auth/session';
 import { getPreviewStore, hashPasswordScrypt } from '@/lib/preview/store';
+import {
+  checkRateLimit,
+  getClientIpFromHeaders,
+  type RateLimitBucket,
+} from '@/lib/security/rate-limit';
 import { isSupabaseSchemaReady } from '@/lib/supabase/server';
 import { previewBootstrapSchema } from '@/lib/validation/admin';
 
+const globalBootstrapRate = globalThis as typeof globalThis & {
+  __pkbmBootstrapBuckets?: Map<string, RateLimitBucket>;
+};
+
+function getBootstrapBuckets(): Map<string, RateLimitBucket> {
+  if (!globalBootstrapRate.__pkbmBootstrapBuckets) {
+    globalBootstrapRate.__pkbmBootstrapBuckets = new Map();
+  }
+  return globalBootstrapRate.__pkbmBootstrapBuckets;
+}
+
 export async function GET() {
   if (await isSupabaseSchemaReady()) {
-    return NextResponse.json({ previewMode: false, needsBootstrap: false });
+    return NextResponse.json(
+      { previewMode: false, needsBootstrap: false },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   }
   const store = getPreviewStore();
-  return NextResponse.json({
-    previewMode: true,
-    needsBootstrap: store.users.length === 0,
-  });
+  return NextResponse.json(
+    {
+      previewMode: true,
+      needsBootstrap: store.users.length === 0,
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function POST(req: NextRequest) {
   if (!isSameOriginHeaders(req.headers)) {
     return NextResponse.json(
       { ok: false, message: 'Asal permintaan tidak diizinkan.' },
-      { status: 403 }
+      { status: 403, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const ipLimit = checkRateLimit(
+    getBootstrapBuckets(),
+    getClientIpFromHeaders(req.headers),
+    10,
+    15 * 60 * 1000
+  );
+  if (!ipLimit.allowed) {
+    return NextResponse.json(
+      { ok: false, message: 'Terlalu banyak percobaan. Silakan tunggu beberapa menit.' },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(ipLimit.retryAfterSeconds),
+          'Cache-Control': 'no-store',
+        },
+      }
     );
   }
 
   if (await isSupabaseSchemaReady()) {
     return NextResponse.json(
       { ok: false, message: 'Inisialisasi pratinjau nonaktif saat Supabase terhubung.' },
-      { status: 403 }
+      { status: 403, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -40,7 +81,7 @@ export async function POST(req: NextRequest) {
   if (store.users.length > 0) {
     return NextResponse.json(
       { ok: false, message: 'Akun awal pratinjau sudah dibuat sebelumnya.' },
-      { status: 409 }
+      { status: 409, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 

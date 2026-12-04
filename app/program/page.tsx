@@ -31,7 +31,7 @@ export default async function ProgramListPage() {
 
       <section className="bg-kertas-gelap py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="border-t-2 border-hijau bg-kertas px-5 sm:px-8">
+          <div className="border border-garis border-t-2 border-t-hijau bg-kertas px-5 sm:px-8">
             {programs.map((program, idx) => (
               <article
                 key={program.id}

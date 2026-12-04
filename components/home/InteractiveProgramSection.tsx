@@ -66,7 +66,7 @@ export function InteractiveProgramSection({ programs }: InteractiveProgramSectio
         })}
       </div>
 
-      <div className="mt-4 border-t-2 border-hijau bg-kertas px-5 sm:px-6">
+      <div className="mt-4 border border-garis border-t-2 border-t-hijau bg-kertas px-5 sm:px-6">
         {visiblePrograms.map((program, idx) => {
           const isExpanded = expandedId === program.id || activeSlug !== 'semua';
           const orderNum = programs.findIndex((item) => item.id === program.id);

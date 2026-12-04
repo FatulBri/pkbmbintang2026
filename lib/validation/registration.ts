@@ -86,3 +86,35 @@ export const registrationSchema = z.object({
 
 export type RegistrationPayload = z.infer<typeof registrationSchema>;
 export type RegistrationFieldName = keyof RegistrationPayload;
+
+export const registrationStatusLookupSchema = z.object({
+  nomor_referensi: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(
+      /^REG-\d{8}-[A-Z0-9]{4,8}$/,
+      'Format nomor referensi tidak valid (contoh: REG-20261202-0104).'
+    ),
+  tanggal_lahir: z
+    .string()
+    .trim()
+    .min(1, 'Tanggal lahir wajib diisi.')
+    .refine(isValidBirthDate, 'Masukkan tanggal lahir yang valid.'),
+});
+
+export type RegistrationStatusLookupPayload = z.infer<
+  typeof registrationStatusLookupSchema
+>;
+
+export function maskApplicantName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '***';
+  return parts
+    .map((part) => {
+      const first = part.slice(0, 1).toUpperCase();
+      return part.length <= 1 ? `${first}***` : `${first}***`;
+    })
+    .join(' ');
+}
+

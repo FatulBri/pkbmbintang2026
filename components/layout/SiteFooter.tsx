@@ -74,6 +74,11 @@ export function SiteFooter({ kontak, profil, programs }: SiteFooterProps) {
                   Formulir Pra-Pendaftaran
                 </Link>
               </li>
+              <li>
+                <Link href="/daftar/cek-status" className="text-tinta hover:text-hijau hover:underline">
+                  Cek Status Pendaftaran
+                </Link>
+              </li>
             </ul>
           </div>
 

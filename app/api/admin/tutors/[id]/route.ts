@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/session';
 import { getPreviewStore, hashPasswordScrypt } from '@/lib/preview/store';
+import { isValidRecordId } from '@/lib/security/rate-limit';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { isSupabaseSchemaReady } from '@/lib/supabase/server';
 import { updateTutorSchema } from '@/lib/validation/admin';
@@ -13,6 +14,12 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
+  if (!isValidRecordId(id)) {
+    return NextResponse.json(
+      { ok: false, message: 'ID akun tidak valid.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
   let rawBody: unknown;
   try {
     rawBody = await req.json();

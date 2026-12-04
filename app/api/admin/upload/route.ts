@@ -105,7 +105,12 @@ export async function POST(req: NextRequest) {
   }
 
   const id = fileName;
-  getPreviewStore().mediaFiles.set(id, {
+  const mediaStore = getPreviewStore().mediaFiles;
+  if (mediaStore.size >= 60) {
+    const oldestKey = mediaStore.keys().next().value;
+    if (oldestKey) mediaStore.delete(oldestKey);
+  }
+  mediaStore.set(id, {
     id,
     contentType: detected.mime,
     buffer: new Uint8Array(buffer),

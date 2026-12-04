@@ -2,6 +2,11 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getPrograms } from '@/lib/data/public-queries';
 import { getPreviewStore } from '@/lib/preview/store';
+import {
+  checkRateLimit,
+  getClientIpFromHeaders,
+  type RateLimitBucket,
+} from '@/lib/security/rate-limit';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import {
   createPublicSupabaseClient,
@@ -13,11 +18,6 @@ import {
   type RegistrationFieldName,
 } from '@/lib/validation/registration';
 
-interface RateLimitBucket {
-  count: number;
-  resetAt: number;
-}
-
 const ipRateLimitMap = new Map<string, RateLimitBucket>();
 const recentSubmissionMap = new Map<string, number>();
 
@@ -25,12 +25,13 @@ const RATE_WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 const DUPLICATE_COOLDOWN_MS = 20 * 1000;
 
-function getClientIp(req: NextRequest): string {
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) {
-    return forwardedFor.split(',')[0]?.trim() || 'unknown';
+function pruneRecentSubmissions(now: number) {
+  if (recentSubmissionMap.size < 2000) return;
+  for (const [k, ts] of recentSubmissionMap.entries()) {
+    if (now - ts >= DUPLICATE_COOLDOWN_MS) {
+      recentSubmissionMap.delete(k);
+    }
   }
-  return req.headers.get('x-real-ip') || 'unknown';
 }
 
 function generateReferenceNumber(): string {
@@ -43,24 +44,32 @@ function generateReferenceNumber(): string {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = getClientIp(req);
+  const ip = getClientIpFromHeaders(req.headers);
   const now = Date.now();
+  pruneRecentSubmissions(now);
 
-  const bucket = ipRateLimitMap.get(ip);
-  if (bucket && bucket.resetAt > now) {
-    if (bucket.count >= MAX_REQUESTS_PER_WINDOW) {
-      return NextResponse.json(
-        {
-          ok: false,
-          message:
-            'Terlalu banyak percobaan pengiriman dari alamat jaringan Anda. Silakan tunggu beberapa menit sebelum mencoba lagi.',
+  const rateResult = checkRateLimit(
+    ipRateLimitMap,
+    ip,
+    MAX_REQUESTS_PER_WINDOW,
+    RATE_WINDOW_MS,
+    now
+  );
+  if (!rateResult.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message:
+          'Terlalu banyak percobaan pengiriman dari alamat jaringan Anda. Silakan tunggu beberapa menit sebelum mencoba lagi.',
+      },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(rateResult.retryAfterSeconds),
+          'Cache-Control': 'no-store',
         },
-        { status: 429 }
-      );
-    }
-    bucket.count += 1;
-  } else {
-    ipRateLimitMap.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+      }
+    );
   }
 
   let rawBody: unknown;

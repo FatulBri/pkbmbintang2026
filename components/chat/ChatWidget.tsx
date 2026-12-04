@@ -38,19 +38,19 @@ function shouldShowEscalation(jenis?: ChatResultType): boolean {
 
 const RESULT_META: Record<
   Exclude<ChatResultType, 'terjawab'>,
-  { label: string; dotClass: string }
+  { label: string; textClass: string }
 > = {
   biaya: {
     label: 'Informasi Biaya Diarahkan ke Pengurus',
-    dotClass: 'bg-emas',
+    textClass: 'text-ungu',
   },
   fallback: {
     label: 'Di Luar Cakupan Asisten',
-    dotClass: 'bg-ungu',
+    textClass: 'text-ungu',
   },
   galat: {
     label: 'Layanan Asisten Sedang Terganggu',
-    dotClass: 'bg-merah',
+    textClass: 'text-merah',
   },
 };
 
@@ -247,12 +247,8 @@ export function ChatWidget({ whatsappDigits }: ChatWidgetProps) {
                     className="max-w-[90%] rounded-[4px] border border-garis bg-white px-3.5 py-2.5 text-sm text-tinta"
                   >
                     {meta && (
-                      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-tinta-redup">
-                        <span
-                          aria-hidden="true"
-                          className={`inline-block h-2 w-2 shrink-0 rounded-[2px] ${meta.dotClass}`}
-                        />
-                        <span>{meta.label}</span>
+                      <p className={`mb-1.5 text-xs font-semibold ${meta.textClass}`}>
+                        {meta.label}
                       </p>
                     )}
 
@@ -358,7 +354,7 @@ export function ChatWidget({ whatsappDigits }: ChatWidgetProps) {
         aria-expanded={open}
         aria-label={open ? 'Tutup asisten informasi' : 'Buka asisten informasi PKBM Bintang'}
         onClick={() => setOpen((prev) => !prev)}
-        className="fixed bottom-4 right-4 z-40 inline-flex h-12 min-h-[44px] items-center gap-2 whitespace-nowrap rounded-[4px] border border-tinta bg-hijau px-4 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+        className="fixed bottom-4 right-4 z-40 inline-flex h-11 min-h-[44px] items-center gap-2 whitespace-nowrap rounded-[4px] border border-hijau-gelap bg-hijau px-4 py-2 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
       >
         {open ? (
           <>

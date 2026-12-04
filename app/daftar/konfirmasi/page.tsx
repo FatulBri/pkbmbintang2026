@@ -77,19 +77,26 @@ export default async function KonfirmasiPendaftaranPage({
 
               <div className="mt-8 flex flex-wrap gap-4 border-t border-garis pt-6">
                 <Link
-                  href="/"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+                  href={`/daftar/cek-status?ref=${encodeURIComponent(refNumber)}`}
+                  data-testid="konfirmasi-cek-status"
+                  className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
                 >
-                  Kembali ke Beranda
+                  Cek Status Pendaftaran
                 </Link>
                 <a
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-ungu px-5 py-2.5 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
+                  className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-ungu px-5 py-2.5 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
                 >
                   Konfirmasi ke WhatsApp Pengurus
                 </a>
+                <Link
+                  href="/"
+                  className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-garis px-5 py-2.5 text-sm font-semibold text-tinta transition-colors duration-150 hover:border-tinta"
+                >
+                  Kembali ke Beranda
+                </Link>
               </div>
             </div>
           ) : (

@@ -2,6 +2,7 @@ import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/session';
 import { getPreviewStore } from '@/lib/preview/store';
+import { isValidRecordId } from '@/lib/security/rate-limit';
 import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabase/server';
 import { newsFormSchema, slugifyText } from '@/lib/validation/admin';
 
@@ -13,6 +14,9 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
+  if (!isValidRecordId(id)) {
+    return NextResponse.json({ ok: false, message: 'ID berita tidak valid.' }, { status: 400 });
+  }
   let rawBody: Record<string, unknown>;
   try {
     rawBody = (await req.json()) as Record<string, unknown>;
@@ -154,6 +158,9 @@ export async function DELETE(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
+  if (!isValidRecordId(id)) {
+    return NextResponse.json({ ok: false, message: 'ID berita tidak valid.' }, { status: 400 });
+  }
 
   if (await isSupabaseSchemaReady()) {
     const supabase = await createServerSupabaseClient();

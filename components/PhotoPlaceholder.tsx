@@ -8,6 +8,21 @@ interface PhotoPlaceholderProps {
   className?: string;
 }
 
+function isSafeImageSrc(value?: string | null): value is string {
+  if (!value) return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/assets/') || trimmed.startsWith('/api/media/')) {
+    return !trimmed.includes('..');
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export function PhotoPlaceholder({
   src,
   alt,
@@ -24,14 +39,15 @@ export function PhotoPlaceholder({
 
   const labelText = caption && caption.trim().length > 0 ? caption : `Foto: ${alt}`;
 
-  if (src && src.trim().length > 0) {
+  if (isSafeImageSrc(src)) {
     return (
       <figure className={`w-full ${className}`}>
         <div className={`relative w-full overflow-hidden border border-garis bg-kertas-gelap rounded-none ${aspectClass}`}>
           <Image
-            src={src}
+            src={src.trim()}
             alt={alt}
             fill
+            referrerPolicy="no-referrer"
             sizes="(max-width: 768px) 100vw, 600px"
             className="object-cover"
           />

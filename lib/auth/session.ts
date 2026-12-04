@@ -12,17 +12,35 @@ import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabas
 import type { StaffProfile, UserRole } from '@/lib/types';
 
 export function isSameOriginHeaders(hdrs: Headers): boolean {
-  const origin = hdrs.get('origin');
-  if (!origin) return true;
-  try {
-    const originHost = new URL(origin).host.toLowerCase();
-    const rawHost = hdrs.get('x-forwarded-host') || hdrs.get('host') || '';
-    const targetHost = rawHost.split(',')[0]?.trim().toLowerCase();
-    if (!targetHost) return false;
-    return originHost === targetHost;
-  } catch {
+  const secFetchSite = hdrs.get('sec-fetch-site')?.toLowerCase();
+  if (secFetchSite === 'cross-site') {
     return false;
   }
+
+  const rawHost = hdrs.get('x-forwarded-host') || hdrs.get('host') || '';
+  const targetHost = rawHost.split(',')[0]?.trim().toLowerCase();
+
+  const origin = hdrs.get('origin');
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (!targetHost) return false;
+      return originHost === targetHost;
+    } catch {
+      return false;
+    }
+  }
+
+  const referer = hdrs.get('referer');
+  if (referer && targetHost) {
+    try {
+      return new URL(referer).host.toLowerCase() === targetHost;
+    } catch {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 const globalSecretHolder = globalThis as typeof globalThis & {

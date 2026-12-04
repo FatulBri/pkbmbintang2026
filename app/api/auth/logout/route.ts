@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const res = NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   res.cookies.set(PREVIEW_SESSION_COOKIE, '', {
     ...buildPreviewCookieOptions(req),
     maxAge: 0,

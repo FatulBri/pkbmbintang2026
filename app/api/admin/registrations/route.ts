@@ -13,5 +13,8 @@ export async function GET(req: NextRequest) {
     status: searchParams.get('status') ?? undefined,
   });
 
-  return NextResponse.json({ ok: true, items });
+  return NextResponse.json(
+    { ok: true, items },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }

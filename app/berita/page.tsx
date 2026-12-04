@@ -44,7 +44,7 @@ export default async function BeritaListPage({
               <p className="text-tinta-redup">Belum ada berita yang diterbitkan saat ini.</p>
             </div>
           ) : (
-            <div className="divide-y divide-garis border-t-2 border-ungu bg-kertas px-5 sm:px-8">
+            <div className="divide-y divide-garis border border-garis border-t-2 border-t-ungu bg-kertas px-5 sm:px-8">
               {items.map((item) => (
                 <article
                   key={item.id}

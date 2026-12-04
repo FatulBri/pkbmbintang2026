@@ -45,24 +45,27 @@ export default async function HomePage() {
   return (
     <PublicShell>
       {/* 1. Bagian Hero Rata Kiri + Model 3D Interaktif */}
-      <section className="border-b border-garis bg-kertas py-12 sm:py-16">
+      <section className="border-b border-garis bg-kertas py-10 sm:py-14 lg:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="flex flex-col justify-between lg:col-span-6">
               <div>
                 <p className="text-sm font-semibold text-ungu">
-                  {profil.nama_lembaga} · NPSN {profil.npsn} · {profil.kecamatan}
+                  {profil.nama_lembaga} · NPSN{' '}
+                  <span className="tabular-nums">{profil.npsn}</span> · {profil.kecamatan}
                 </p>
-                <h1 className="mt-3 font-serif text-3xl font-semibold sm:text-5xl">
+                <h1 className="mt-3 max-w-[18ch] font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.015em] sm:text-5xl">
                   {beranda.judul_hero}
                 </h1>
-                <p className="mt-4 max-w-[68ch] text-tinta">{beranda.subjudul_hero}</p>
+                <p className="mt-4 max-w-[58ch] leading-relaxed text-tinta-redup">
+                  {beranda.subjudul_hero}
+                </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-5">
+                <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
                   <Link
                     href="/daftar"
                     data-testid="hero-cta-daftar"
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] bg-hijau px-6 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+                    className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-6 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
                   >
                     {beranda.teks_tombol_utama}
                   </Link>
@@ -71,25 +74,27 @@ export default async function HomePage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="hero-cta-whatsapp"
-                    className="inline-flex min-h-[44px] items-center text-base font-medium text-ungu underline underline-offset-4 transition-colors duration-150 hover:text-hijau"
+                    className="inline-flex min-h-[44px] items-center whitespace-nowrap text-base font-semibold text-ungu underline underline-offset-4 transition-colors duration-150 hover:text-hijau"
                   >
                     {beranda.teks_tautan_wa}
                   </a>
                 </div>
               </div>
 
-              <dl className="mt-10 grid grid-cols-1 border-t border-garis pt-6 sm:grid-cols-3 sm:gap-6">
+              <dl className="mt-10 grid grid-cols-1 gap-4 border-y border-garis py-5 sm:grid-cols-3 sm:gap-6">
                 <div>
                   <dt className="text-xs font-medium text-tinta-redup">Naungan Yayasan</dt>
-                  <dd className="mt-1 text-sm font-semibold text-tinta">{profil.yayasan}</dd>
+                  <dd className="mt-1 text-sm font-semibold leading-snug text-tinta">
+                    {profil.yayasan}
+                  </dd>
                 </div>
-                <div className="mt-4 sm:mt-0">
+                <div>
                   <dt className="text-xs font-medium text-tinta-redup">Akreditasi Program</dt>
                   <dd className="mt-1 text-sm font-semibold text-tinta">
                     Terakreditasi {profil.akreditasi}
                   </dd>
                 </div>
-                <div className="mt-4 sm:mt-0">
+                <div>
                   <dt className="text-xs font-medium text-tinta-redup">Kurikulum</dt>
                   <dd className="mt-1 text-sm font-semibold text-tinta">{profil.kurikulum}</dd>
                 </div>
@@ -179,13 +184,13 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <ul className="divide-y divide-garis bg-kertas px-5">
+              <ul className="divide-y divide-garis border border-t-0 border-garis bg-kertas">
                 {newsPage.items.map((item) => (
-                  <li key={item.id} className="py-5">
+                  <li key={item.id} className="px-5 py-5 transition-colors duration-150 hover:bg-kertas-gelap/40">
                     <p className="text-xs font-medium text-tinta-redup">
                       {formatTanggalIndonesia(item.tanggal_terbit)} · {item.penulis_nama}
                     </p>
-                    <h3 className="mt-1.5 font-serif text-lg font-semibold text-tinta">
+                    <h3 className="mt-1.5 font-serif text-lg font-semibold leading-snug text-tinta">
                       <Link
                         href={`/berita/${item.slug}`}
                         className="hover:text-hijau hover:underline"
@@ -193,7 +198,7 @@ export default async function HomePage() {
                         {item.judul}
                       </Link>
                     </h3>
-                    <p className="mt-1.5 text-sm text-tinta-redup">{item.ringkasan}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-tinta-redup">{item.ringkasan}</p>
                   </li>
                 ))}
               </ul>
@@ -212,13 +217,13 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <ul className="divide-y divide-garis bg-kertas px-5">
+              <ul className="divide-y divide-garis border border-t-0 border-garis bg-kertas">
                 {activities.map((item) => (
-                  <li key={item.id} className="py-5">
+                  <li key={item.id} className="px-5 py-5 transition-colors duration-150 hover:bg-kertas-gelap/40">
                     <p className="text-xs font-medium text-tinta-redup">
                       {formatTanggalIndonesia(item.tanggal)} · {item.lokasi}
                     </p>
-                    <h3 className="mt-1.5 font-serif text-lg font-semibold text-tinta">
+                    <h3 className="mt-1.5 font-serif text-lg font-semibold leading-snug text-tinta">
                       <Link
                         href={`/kegiatan/${item.slug}`}
                         className="hover:text-hijau hover:underline"
@@ -226,7 +231,7 @@ export default async function HomePage() {
                         {item.judul}
                       </Link>
                     </h3>
-                    <p className="mt-1.5 text-sm text-tinta-redup">{item.deskripsi}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-tinta-redup">{item.deskripsi}</p>
                   </li>
                 ))}
               </ul>

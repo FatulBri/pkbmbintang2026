@@ -12,7 +12,10 @@ export async function GET() {
   if (!auth.ok) return auth.response;
 
   const accounts = await getAdminStaffAccounts();
-  return NextResponse.json({ ok: true, accounts });
+  return NextResponse.json(
+    { ok: true, accounts },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function POST(req: NextRequest) {
