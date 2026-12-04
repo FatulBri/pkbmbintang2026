@@ -50,7 +50,7 @@ export function buildSyncedKnowledgeSpecs(
       seedId: 'kb-seed-4',
       kategori: 'kontak',
       topik: 'Alamat dan kontak pengurus PKBM Bintang',
-      isi: `Alamat sekretariat PKBM Bintang: ${kontak.alamat}. Jam layanan: ${kontak.jam_layanan}. Nomor WhatsApp pengurus: ${kontak.nomor_whatsapp} (tautan ${kontak.whatsapp_tautan}). Instagram resmi: ${kontak.instagram}.`,
+      isi: `Alamat sekretariat PKBM Bintang: ${kontak.alamat}. Jam layanan: ${kontak.jam_layanan}. Email pengurus: ${kontak.email}. Instagram resmi: ${kontak.instagram} (${kontak.instagram_url}). TikTok resmi: ${kontak.tiktok} (${kontak.tiktok_url}).`,
     },
   ];
 }

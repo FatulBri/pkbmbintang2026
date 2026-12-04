@@ -21,15 +21,22 @@ interface ChatMessageItem {
 
 interface ChatWidgetProps {
   whatsappDigits: string;
+  contactEmail: string;
 }
 
-function buildEscalationHref(whatsappDigits: string, question?: string): string {
-  const digits = whatsappDigits.replace(/\D/g, '') || '6280000000000';
+function buildEscalationHref(
+  whatsappDigits: string,
+  contactEmail: string,
+  question?: string
+): string | null {
+  const digits = whatsappDigits.replace(/\D/g, '');
   const summary = (question || '').trim().slice(0, 160);
   const prefill = summary
     ? `Halo pengurus PKBM Bintang, saya ingin menanyakan hal berikut: "${summary}"`
     : 'Halo pengurus PKBM Bintang, saya ingin menanyakan informasi resmi lembaga.';
-  return `https://wa.me/${digits}?text=${encodeURIComponent(prefill)}`;
+  if (digits) return `https://wa.me/${digits}?text=${encodeURIComponent(prefill)}`;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return null;
+  return `mailto:${contactEmail}?subject=${encodeURIComponent('Informasi PKBM Bintang')}&body=${encodeURIComponent(prefill)}`;
 }
 
 function shouldShowEscalation(jenis?: ChatResultType): boolean {
@@ -54,7 +61,7 @@ const RESULT_META: Record<
   },
 };
 
-export function ChatWidget({ whatsappDigits }: ChatWidgetProps) {
+export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -135,7 +142,7 @@ export function ChatWidget({ whatsappDigits }: ChatWidgetProps) {
       const replyText =
         body?.pesan && body.pesan.trim().length > 0
           ? body.pesan.trim()
-          : 'Maaf, terjadi gangguan saat memproses pertanyaan Anda. Silakan hubungi pengurus PKBM Bintang melalui WhatsApp.';
+            : 'Maaf, terjadi gangguan saat memproses pertanyaan Anda. Silakan hubungi pengurus PKBM Bintang melalui email atau Instagram.';
 
       setMessages((prev) => [
         ...prev,
@@ -238,6 +245,9 @@ export function ChatWidget({ whatsappDigits }: ChatWidgetProps) {
                   ? RESULT_META[msg.jenis_hasil]
                   : null;
               const showEscalate = shouldShowEscalation(msg.jenis_hasil);
+              const escalationHref = showEscalate
+                ? buildEscalationHref(whatsappDigits, contactEmail, msg.relatedQuestion)
+                : null;
 
               return (
                 <div key={msg.id} className="flex justify-start">
@@ -254,12 +264,16 @@ export function ChatWidget({ whatsappDigits }: ChatWidgetProps) {
 
                     <p className="whitespace-pre-line break-words leading-relaxed">{msg.text}</p>
 
-                    {showEscalate && (
+                    {escalationHref && (
                       <div className="mt-3 border-t border-garis pt-2.5">
                         <a
-                          href={buildEscalationHref(whatsappDigits, msg.relatedQuestion)}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          href={escalationHref}
+                          target={escalationHref.startsWith('https://') ? '_blank' : undefined}
+                          rel={
+                            escalationHref.startsWith('https://')
+                              ? 'noopener noreferrer'
+                              : undefined
+                          }
                           data-testid="chat-escalate-wa"
                           className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-[4px] border border-ungu bg-kertas px-3 py-1.5 text-xs font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
                         >

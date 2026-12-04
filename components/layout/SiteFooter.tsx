@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandMark';
-import { buildWhatsAppUrl } from '@/lib/data/public-queries';
+import { buildEmailUrl, buildWhatsAppUrl } from '@/lib/data/public-queries';
 import type { Program, SiteContentKontak, SiteContentProfil } from '@/lib/types';
 
 interface SiteFooterProps {
@@ -14,6 +14,7 @@ export function SiteFooter({ kontak, profil, programs }: SiteFooterProps) {
     kontak.whatsapp_tautan,
     'Halo pengurus PKBM Bintang, saya ingin menanyakan informasi pendaftaran.'
   );
+  const emailHref = buildEmailUrl(kontak.email, 'Informasi PKBM Bintang');
   const programNames = programs.map((p) => p.nama).join(', ');
 
   return (
@@ -89,22 +90,66 @@ export function SiteFooter({ kontak, profil, programs }: SiteFooterProps) {
                 <dt className="text-xs font-medium text-tinta-redup">Alamat</dt>
                 <dd className="text-tinta">{kontak.alamat}</dd>
               </div>
+              {waHref && (
+                <div>
+                  <dt className="text-xs font-medium text-tinta-redup">WhatsApp Pengurus</dt>
+                  <dd>
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-hijau underline underline-offset-4 hover:text-ungu"
+                    >
+                      {kontak.nomor_whatsapp}
+                    </a>
+                  </dd>
+                </div>
+              )}
               <div>
-                <dt className="text-xs font-medium text-tinta-redup">WhatsApp Pengurus</dt>
-                <dd>
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-hijau underline underline-offset-4 hover:text-ungu"
-                  >
-                    {kontak.nomor_whatsapp}
-                  </a>
+                <dt className="text-xs font-medium text-tinta-redup">Email Pengurus</dt>
+                <dd className="text-tinta">
+                  {emailHref ? (
+                    <a href={emailHref} className="font-medium underline underline-offset-4">
+                      {kontak.email}
+                    </a>
+                  ) : (
+                    kontak.email
+                  )}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs font-medium text-tinta-redup">Instagram</dt>
-                <dd className="text-tinta">{kontak.instagram}</dd>
+                <dd className="text-tinta">
+                  {kontak.instagram_url && /^https?:\/\//i.test(kontak.instagram_url) ? (
+                    <a
+                      href={kontak.instagram_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium underline underline-offset-4"
+                    >
+                      {kontak.instagram}
+                    </a>
+                  ) : (
+                    kontak.instagram
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-tinta-redup">TikTok</dt>
+                <dd className="text-tinta">
+                  {kontak.tiktok_url && /^https?:\/\//i.test(kontak.tiktok_url) ? (
+                    <a
+                      href={kontak.tiktok_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium underline underline-offset-4"
+                    >
+                      {kontak.tiktok}
+                    </a>
+                  ) : (
+                    kontak.tiktok
+                  )}
+                </dd>
               </div>
             </dl>
           </div>

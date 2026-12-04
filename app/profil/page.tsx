@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Profil Lembaga',
   description:
-    'Profil resmi PKBM Bintang (NPSN P9996858), sejarah singkat, visi misi, Yayasan Bina Insan Marif Tigaraksa, legalitas, dan Kurikulum Merdeka.',
+    "Profil resmi PKBM Bintang (NPSN P9996858), sejarah singkat, visi misi, Yayasan Bina Insan Ma'rif Tigaraksa, legalitas, dan Kurikulum Merdeka.",
 };
 
 export default async function ProfilPage() {
@@ -80,6 +80,12 @@ export default async function ProfilPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-12">
                   <dt className="text-sm font-semibold text-tinta-redup sm:col-span-4">
+                    Status Lembaga
+                  </dt>
+                  <dd className="text-sm text-tinta sm:col-span-8">{profil.status_lembaga}</dd>
+                </div>
+                <div className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-12">
+                  <dt className="text-sm font-semibold text-tinta-redup sm:col-span-4">
                     Akreditasi
                   </dt>
                   <dd className="text-sm font-semibold text-hijau sm:col-span-8">
@@ -103,6 +109,12 @@ export default async function ProfilPage() {
                     Tahun Berdiri
                   </dt>
                   <dd className="text-sm text-tinta sm:col-span-8">{profil.tahun_berdiri}</dd>
+                </div>
+                <div className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-12">
+                  <dt className="text-sm font-semibold text-tinta-redup sm:col-span-4">
+                    Ketua PKBM
+                  </dt>
+                  <dd className="text-sm text-tinta sm:col-span-8">{profil.ketua}</dd>
                 </div>
               </dl>
             </div>

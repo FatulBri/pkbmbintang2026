@@ -232,30 +232,32 @@ export async function getInfoPendaftaranContent(): Promise<SiteContentInfoPendaf
 
 export { formatTanggalIndonesia } from '@/lib/utils/format';
 
-export function buildWhatsAppUrl(rawPhone?: string | null, prefillText?: string): string {
+export function buildWhatsAppUrl(rawPhone?: string | null, prefillText?: string): string | null {
   const envPhone = process.env.WHATSAPP_PENGURUS;
-  const rawDigits = rawPhone ? rawPhone.replace(/\D/g, '') : '';
-  const envDigits = envPhone ? envPhone.replace(/\D/g, '') : '';
 
-  let candidate = '6280000000000';
-  if (rawPhone && rawDigits !== '6280000000000' && rawDigits.length >= 8) {
-    candidate = rawPhone;
-  } else if (envPhone && envDigits.length >= 8) {
-    candidate = envPhone;
-  } else if (rawPhone) {
-    candidate = rawPhone;
-  }
+  const normalizePhone = (value: string) => {
+    let digits = value.replace(/\D/g, '');
+    if (digits.startsWith('0')) digits = `62${digits.slice(1)}`;
+    if (digits.length < 8 || digits.length > 15 || digits === '6280000000000') return null;
+    return digits;
+  };
+  const digits = normalizePhone(rawPhone ?? '') ?? normalizePhone(envPhone ?? '');
+  if (!digits) return null;
 
-  let digits = candidate.replace(/\D/g, '');
-  if (digits.startsWith('0')) {
-    digits = `62${digits.slice(1)}`;
-  }
-  if (!digits) {
-    digits = '6280000000000';
-  }
   const base = `https://wa.me/${digits}`;
   if (prefillText && prefillText.trim().length > 0) {
     return `${base}?text=${encodeURIComponent(prefillText.trim())}`;
   }
   return base;
+}
+
+export function buildEmailUrl(email?: string | null, subject?: string, body?: string): string | null {
+  const normalizedEmail = email?.trim() ?? '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return null;
+
+  const params = new URLSearchParams();
+  if (subject?.trim()) params.set('subject', subject.trim());
+  if (body?.trim()) params.set('body', body.trim());
+  const query = params.toString();
+  return `mailto:${normalizedEmail}${query ? `?${query}` : ''}`;
 }

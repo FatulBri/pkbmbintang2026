@@ -10,6 +10,7 @@ import {
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import {
   createPublicSupabaseClient,
+  isSupabaseConfigured,
   isSupabaseSchemaReady,
 } from '@/lib/supabase/server';
 import {
@@ -153,6 +154,18 @@ export async function POST(req: NextRequest) {
   };
 
   const schemaReady = await isSupabaseSchemaReady();
+  if (isSupabaseConfigured() && !schemaReady) {
+    recentSubmissionMap.delete(fingerprint);
+    return NextResponse.json(
+      {
+        ok: false,
+        message:
+          'Basis data sedang tidak dapat diakses. Data Anda belum tersimpan; silakan coba lagi beberapa saat.',
+      },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   const supabase = schemaReady
     ? createAdminSupabaseClient() ?? createPublicSupabaseClient()
     : null;

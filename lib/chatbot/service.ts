@@ -8,7 +8,7 @@ export interface ChatServiceResult {
 }
 
 export const COST_REDIRECT_MESSAGE =
-  'Informasi mengenai biaya pendidikan, SPP, dan administrasi keuangan tidak disediakan melalui asisten otomatis. Silakan hubungi langsung pengurus PKBM Bintang melalui tombol WhatsApp di bawah untuk penjelasan resmi.';
+  'Informasi mengenai biaya pendidikan, SPP, dan administrasi keuangan tidak disediakan melalui asisten otomatis. Silakan hubungi langsung pengurus PKBM Bintang melalui tombol kontak di bawah untuk penjelasan resmi.';
 
 export const FALLBACK_MESSAGE =
   'Maaf, saya belum menemukan dasar informasi resmi untuk pertanyaan tersebut atau pertanyaan berada di luar cakupan asisten informasi (FAQ, jadwal, syarat pendaftaran, dan kontak). Silakan hubungi pengurus PKBM Bintang untuk informasi lebih lanjut.';
@@ -17,10 +17,10 @@ export const CONSULTATION_FALLBACK_MESSAGE =
   'Maaf, asisten informasi tidak dapat memberikan konsultasi pribadi atau penilaian kelayakan di luar informasi resmi lembaga. Silakan hubungi pengurus PKBM Bintang untuk pendampingan langsung.';
 
 export const ERROR_MESSAGE =
-  'Maaf, layanan asisten informasi sedang mengalami gangguan sementara. Situs tetap dapat digunakan seperti biasa atau silakan hubungi pengurus PKBM Bintang melalui WhatsApp.';
+  'Maaf, layanan asisten informasi sedang mengalami gangguan sementara. Situs tetap dapat digunakan seperti biasa atau silakan hubungi pengurus PKBM Bintang melalui email atau Instagram.';
 
 export const TIMEOUT_MESSAGE =
-  'Waktu tunggu layanan asisten informasi habis. Silakan coba beberapa saat lagi atau hubungi pengurus PKBM Bintang melalui WhatsApp.';
+  'Waktu tunggu layanan asisten informasi habis. Silakan coba beberapa saat lagi atau hubungi pengurus PKBM Bintang melalui email atau Instagram.';
 
 const COST_PATTERNS: RegExp[] = [
   /\bbiaya\b/i,

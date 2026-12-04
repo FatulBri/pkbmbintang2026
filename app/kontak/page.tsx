@@ -1,15 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { PublicShell } from '@/components/layout/PublicShell';
-import { buildWhatsAppUrl, getKontakContent, getProfilContent } from '@/lib/data/public-queries';
+import {
+  buildEmailUrl,
+  buildWhatsAppUrl,
+  getKontakContent,
+  getProfilContent,
+} from '@/lib/data/public-queries';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Kontak',
   description:
-    'Alamat sekretariat, nomor WhatsApp pengurus, akun Instagram, dan lokasi PKBM Bintang di Kecamatan Tigaraksa, Kabupaten Tangerang.',
+    'Alamat sekretariat, email, akun Instagram, dan lokasi PKBM Bintang di Kecamatan Tigaraksa, Kabupaten Tangerang.',
 };
 
 export default async function KontakPage() {
@@ -18,11 +23,14 @@ export default async function KontakPage() {
     kontak.whatsapp_tautan,
     'Halo pengurus PKBM Bintang, saya ingin menanyakan informasi lembaga dan pendaftaran.'
   );
+  const emailHref = buildEmailUrl(kontak.email, 'Informasi PKBM Bintang');
 
   const safeInstagramUrl =
     kontak.instagram_url && /^https?:\/\//i.test(kontak.instagram_url)
       ? kontak.instagram_url
       : null;
+  const safeTiktokUrl =
+    kontak.tiktok_url && /^https?:\/\//i.test(kontak.tiktok_url) ? kontak.tiktok_url : null;
 
   const safeMapUrl =
     kontak.peta_url && /^https?:\/\//i.test(kontak.peta_url) ? kontak.peta_url : null;
@@ -57,22 +65,42 @@ export default async function KontakPage() {
                   </dd>
                 </div>
 
+                {waHref && (
+                  <div className="py-4">
+                    <dt className="text-xs font-semibold text-tinta-redup">WhatsApp Pengurus</dt>
+                    <dd className="mt-1.5 space-y-3">
+                      <p className="flex items-center gap-2.5 text-base font-medium text-tinta">
+                        <Phone className="h-4 w-4 shrink-0 text-hijau" />
+                        <span>{kontak.nomor_whatsapp}</span>
+                      </p>
+                      <a
+                        href={waHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid="contact-whatsapp-link"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+                      >
+                        Buka Percakapan WhatsApp Pengurus
+                      </a>
+                    </dd>
+                  </div>
+                )}
+
                 <div className="py-4">
-                  <dt className="text-xs font-semibold text-tinta-redup">WhatsApp Pengurus</dt>
-                  <dd className="mt-1.5 space-y-3">
-                    <p className="flex items-center gap-2.5 text-base font-medium text-tinta">
-                      <Phone className="h-4 w-4 shrink-0 text-hijau" />
-                      <span>{kontak.nomor_whatsapp}</span>
-                    </p>
-                    <a
-                      href={waHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid="contact-whatsapp-link"
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
-                    >
-                      Buka Percakapan WhatsApp Pengurus
-                    </a>
+                  <dt className="text-xs font-semibold text-tinta-redup">Email Pengurus</dt>
+                  <dd className="mt-1.5 flex flex-wrap items-center gap-3 text-base text-tinta">
+                    <span className="flex items-center gap-2.5">
+                      <Mail className="h-4 w-4 shrink-0 text-hijau" />
+                      {kontak.email}
+                    </span>
+                    {emailHref && (
+                      <a
+                        href={emailHref}
+                        className="font-medium text-ungu underline underline-offset-4 hover:text-hijau"
+                      >
+                        Kirim email
+                      </a>
+                    )}
                   </dd>
                 </div>
 
@@ -90,6 +118,24 @@ export default async function KontakPage() {
                       </a>
                     ) : (
                       <span>{kontak.instagram}</span>
+                    )}
+                  </dd>
+                </div>
+
+                <div className="py-4">
+                  <dt className="text-xs font-semibold text-tinta-redup">TikTok</dt>
+                  <dd className="mt-1.5 text-base text-tinta">
+                    {safeTiktokUrl ? (
+                      <a
+                        href={safeTiktokUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-ungu underline underline-offset-4 hover:text-hijau"
+                      >
+                        {kontak.tiktok}
+                      </a>
+                    ) : (
+                      kontak.tiktok
                     )}
                   </dd>
                 </div>

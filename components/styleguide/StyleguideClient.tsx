@@ -227,7 +227,7 @@ export function StyleguideClient() {
                     PKBM Bintang
                   </span>
                   <span className="text-xs font-medium text-tinta-redup">
-                    Yayasan Bina Insan Marif Tigaraksa
+                    Yayasan Bina Insan Ma'rif Tigaraksa
                   </span>
                 </div>
               </div>
@@ -378,7 +378,7 @@ export function StyleguideClient() {
                 </p>
                 <p className="mt-3 text-sm text-tinta-redup">
                   Metadata: 12 November 2026 ·{' '}
-                  <span className="font-medium text-ungu">Yayasan Bina Insan Marif Tigaraksa</span>{' '}
+                  <span className="font-medium text-ungu">Yayasan Bina Insan Ma'rif Tigaraksa</span>{' '}
                   · NPSN <span className="tabular-nums font-medium text-tinta">P9996858</span>
                 </p>
               </div>

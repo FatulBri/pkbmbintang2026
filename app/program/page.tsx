@@ -24,7 +24,7 @@ export default async function ProgramListPage() {
           </h1>
           <p className="mt-4 max-w-[68ch] text-tinta-redup">
             Seluruh program mengacu pada Kurikulum Merdeka dengan peringkat akreditasi B di bawah
-            naungan Yayasan Bina Insan Marif Tigaraksa.
+            naungan Yayasan Bina Insan Ma'rif Tigaraksa.
           </p>
         </div>
       </section>

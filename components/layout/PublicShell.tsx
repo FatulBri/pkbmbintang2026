@@ -17,7 +17,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
   ]);
 
   const resolvedWaUrl = buildWhatsAppUrl(kontak.whatsapp_tautan);
-  const whatsappDigits = resolvedWaUrl.replace(/^https:\/\/wa\.me\//, '').split('?')[0] || '6280000000000';
+  const whatsappDigits = resolvedWaUrl?.match(/^https:\/\/wa\.me\/(\d+)/)?.[1] ?? '';
 
   return (
     <div className="flex min-h-screen flex-col bg-kertas text-tinta">
@@ -32,7 +32,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <SiteFooter kontak={kontak} profil={profil} programs={programs} />
-      <ChatWidget whatsappDigits={whatsappDigits} />
+      <ChatWidget whatsappDigits={whatsappDigits} contactEmail={kontak.email} />
     </div>
   );
 }

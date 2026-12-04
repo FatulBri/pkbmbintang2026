@@ -68,10 +68,12 @@ export interface SiteContentProfil {
   kecamatan: string;
   kabupaten: string;
   provinsi: string;
+  status_lembaga: string;
   kurikulum: string;
   akreditasi: string;
   izin_operasional: string;
   tahun_berdiri: string;
+  ketua: string;
   foto_profil?: string | null;
   foto_profil_keterangan?: string;
   sejarah: string;
@@ -81,10 +83,13 @@ export interface SiteContentProfil {
 
 export interface SiteContentKontak {
   alamat: string;
+  email: string;
   nomor_whatsapp: string;
   whatsapp_tautan: string;
   instagram: string;
   instagram_url: string;
+  tiktok: string;
+  tiktok_url: string;
   jam_layanan: string;
   peta_label: string;
   peta_url: string;

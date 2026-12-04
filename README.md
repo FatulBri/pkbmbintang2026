@@ -1,6 +1,6 @@
 # Sistem Informasi Web PKBM Bintang Kabupaten Tangerang
 
-Prototipe sistem informasi satu pintu dan formulir pra-pendaftaran untuk **PKBM Bintang** (NPSN `P9996858`, Kecamatan Tigaraksa, Kabupaten Tangerang, di bawah naungan Yayasan Bina Insan Marif Tigaraksa).
+Prototipe sistem informasi satu pintu dan formulir pra-pendaftaran untuk **PKBM Bintang** (NPSN `P9996858`, Kecamatan Tigaraksa, Kabupaten Tangerang, di bawah naungan Yayasan Bina Insan Ma'rif Tigaraksa).
 
 Sumber kebenaran fungsional: [`docs/PRD.md`](docs/PRD.md).  
 Catatan pertanyaan terbuka & daftar data `[ISI DATA RESMI]`: [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md).
@@ -55,7 +55,11 @@ Jika menggunakan **Supabase CLI** secara lokal:
    Atau terapkan file migrasi dan seed secara manual melalui **SQL Editor** di proyek Supabase Cloud Anda dengan urutan:
    1. `supabase/migrations/202612020001_initial_schema.sql`
    2. `supabase/migrations/202612020002_profiles_email.sql`
-   3. `supabase/seed.sql`
+   3. `supabase/migrations/202612020003_knowledge_public_read.sql`
+   4. `supabase/migrations/202612040001_official_school_profile_contact.sql`
+   5. `supabase/seed.sql`
+
+   Untuk database yang sudah berisi data, terapkan hanya migration baru yang belum pernah dijalankan. Jangan jalankan ulang `supabase/seed.sql` pada database aktif karena seed mengisi ulang konten awal.
 
 3. Buat akun **Admin** pertama di Supabase Auth (Authentication → Users → Add User), lalu daftarkan profilnya di `public.profiles` melalui SQL Editor:
 
@@ -66,7 +70,7 @@ Jika menggunakan **Supabase CLI** secara lokal:
 
    Setelah login sebagai Admin di `/login`, Anda dapat menambahkan dan mengelola akun **Tutor** langsung melalui menu **Akun Tutor** (`/admin/akun`).
 
-> Catatan: Ketika variabel lingkungan Supabase belum dikonfigurasi pada pratinjau lokal, aplikasi menampilkan halaman publik memakai data awal yang identik dengan `supabase/seed.sql` serta menyediakan pengaturan akun uji awal di `/login` agar panel admin dapat diuji langsung di peramban.
+> Catatan: Ketika variabel lingkungan Supabase belum dikonfigurasi pada pratinjau lokal, aplikasi menampilkan halaman publik memakai data awal yang identik dengan `supabase/seed.sql` serta menyediakan pengaturan akun uji awal di `/login` agar panel admin dapat diuji langsung di peramban. Jika Supabase sudah dikonfigurasi tetapi belum dapat diakses atau migrasinya belum siap, pengiriman dan pengecekan pendaftaran menampilkan gangguan sementara; data tidak dianggap tersimpan di database atau disamarkan sebagai data pratinjau.
 
 ## Menjalankan Aplikasi
 

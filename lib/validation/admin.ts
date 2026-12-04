@@ -130,7 +130,7 @@ export const berandaContentSchema = z.object({
   judul_hero: z.string().trim().min(5, 'Judul utama minimal 5 karakter.').max(180),
   subjudul_hero: z.string().trim().min(10, 'Subjudul hero minimal 10 karakter.').max(400),
   teks_tombol_utama: z.string().trim().min(2, 'Teks tombol utama wajib diisi.').max(40),
-  teks_tautan_wa: z.string().trim().min(2, 'Teks tautan WhatsApp wajib diisi.').max(60),
+  teks_tautan_wa: z.string().trim().min(2, 'Teks tautan kontak wajib diisi.').max(60),
   foto_hero: z
     .string()
     .trim()
@@ -149,10 +149,12 @@ export const profilContentSchema = z.object({
   kecamatan: z.string().trim().min(3).max(100),
   kabupaten: z.string().trim().min(3).max(100),
   provinsi: z.string().trim().min(3).max(100),
+  status_lembaga: z.string().trim().min(3).max(80),
   kurikulum: z.string().trim().min(3).max(100),
   akreditasi: z.string().trim().min(1).max(30),
   izin_operasional: z.string().trim().min(2).max(160),
   tahun_berdiri: z.string().trim().min(2).max(80),
+  ketua: z.string().trim().min(2).max(120),
   foto_profil: z
     .string()
     .trim()
@@ -182,17 +184,26 @@ export const infoPendaftaranContentSchema = z.object({
 
 export const kontakContentSchema = z.object({
   alamat: z.string().trim().min(5, 'Alamat sekretariat wajib diisi.').max(350),
-  nomor_whatsapp: z.string().trim().min(5, 'Label nomor WhatsApp wajib diisi.').max(80),
+  email: z.string().trim().email('Format email tidak valid.').max(160),
+  nomor_whatsapp: z.string().trim().max(80),
   whatsapp_tautan: z
     .string()
     .trim()
-    .min(8, 'Nomor tujuan tautan WhatsApp minimal 8 digit.')
+    .refine(
+      (value) => value === '' || /^\+?[\d\s-]{8,30}$/.test(value),
+      'Nomor WhatsApp tidak valid.'
+    )
     .max(30),
   instagram: z.string().trim().min(2, 'Akun Instagram wajib diisi.').max(120),
   instagram_url: z
     .string()
     .trim()
     .refine(isSafeExternalUrl, 'URL Instagram harus diawali https:// atau http://'),
+  tiktok: z.string().trim().min(2).max(120),
+  tiktok_url: z
+    .string()
+    .trim()
+    .refine(isSafeExternalUrl, 'URL TikTok harus diawali https:// atau http://'),
   jam_layanan: z.string().trim().min(3, 'Jam layanan wajib diisi.').max(160),
   peta_label: z.string().trim().min(3, 'Label lokasi peta wajib diisi.').max(160),
   peta_url: z

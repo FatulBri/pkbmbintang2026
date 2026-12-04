@@ -80,7 +80,7 @@ export function InteractiveAlurSteps({
 
                   {isSelected && step.langkah >= 3 && (
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-garis pt-3 text-xs text-tinta-redup">
-                      <span>Siap memulai? Pengurus siap membantu verifikasi melalui WhatsApp.</span>
+                      <span>Siap memulai? Pengurus akan menghubungi Anda untuk membantu proses verifikasi.</span>
                       <Link
                         href="/daftar"
                         onClick={(e) => e.stopPropagation()}

@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { PublicShell } from '@/components/layout/PublicShell';
-import { buildWhatsAppUrl, getKontakContent } from '@/lib/data/public-queries';
+import {
+  buildEmailUrl,
+  buildWhatsAppUrl,
+  getKontakContent,
+} from '@/lib/data/public-queries';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +31,12 @@ export default async function KonfirmasiPendaftaranPage({
       ? `Halo pengurus PKBM Bintang, saya sudah mengisi pra-pendaftaran dengan nomor referensi ${refNumber}.`
       : 'Halo pengurus PKBM Bintang, saya ingin menanyakan status pendaftaran.'
   );
+  const emailHref = buildEmailUrl(
+    kontak.email,
+    'Informasi pra-pendaftaran PKBM Bintang',
+    refNumber ? `Nomor referensi pendaftaran: ${refNumber}` : undefined
+  );
+  const contactHref = waHref ?? emailHref;
 
   return (
     <PublicShell>
@@ -83,14 +93,16 @@ export default async function KonfirmasiPendaftaranPage({
                 >
                   Cek Status Pendaftaran
                 </Link>
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-ungu px-5 py-2.5 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
-                >
-                  Konfirmasi ke WhatsApp Pengurus
-                </a>
+                {contactHref && (
+                  <a
+                    href={contactHref}
+                    target={waHref ? '_blank' : undefined}
+                    rel={waHref ? 'noopener noreferrer' : undefined}
+                    className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-ungu px-5 py-2.5 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
+                  >
+                    {waHref ? 'Konfirmasi ke WhatsApp Pengurus' : 'Hubungi Pengurus lewat Email'}
+                  </a>
+                )}
                 <Link
                   href="/"
                   className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-garis px-5 py-2.5 text-sm font-semibold text-tinta transition-colors duration-150 hover:border-tinta"

@@ -55,7 +55,7 @@ export const SEED_NEWS: NewsItem[] = [
     slug: 'informasi-pra-pendaftaran-warga-belajar-baru',
     ringkasan:
       'Calon peserta didik Paket A, Paket B, dan Paket C IPS kini dapat mengisi formulir pra-pendaftaran dari rumah sebelum verifikasi berkas dengan pengurus.',
-    isi: 'PKBM Bintang Kecamatan Tigaraksa membuka layanan pra-pendaftaran satu pintu melalui situs web resmi untuk program Paket A, Paket B, dan Paket C IPS.\n\nSetelah mengisi formulir pra-pendaftaran, calon peserta didik atau orang tua akan menerima nomor referensi dan dihubungi oleh pengurus untuk jadwal verifikasi berkas fisik di sekretariat.\n\nJadwal gelombang pendaftaran resmi: [ISI DATA RESMI: Tanggal buka dan tutup gelombang pendaftaran].',
+    isi: 'PKBM Bintang Kecamatan Tigaraksa membuka layanan pra-pendaftaran satu pintu melalui situs web resmi untuk program Paket A, Paket B, dan Paket C IPS.\n\nSetelah mengisi formulir pra-pendaftaran, calon peserta didik atau orang tua akan menerima nomor referensi. Jadwal verifikasi berkas dan pembelajaran akan dikonfirmasi oleh pengurus setelah pendaftar dihubungi.',
     gambar: null,
     gambar_keterangan: 'Foto: pelayanan informasi pendaftaran di sekretariat PKBM Bintang',
     status: 'terbit',
@@ -68,7 +68,7 @@ export const SEED_NEWS: NewsItem[] = [
     slug: 'penerapan-kurikulum-merdeka-pkbm-bintang',
     ringkasan:
       'Pembelajaran kesetaraan Paket A, Paket B, dan Paket C IPS di PKBM Bintang mengacu pada Kurikulum Merdeka sesuai ketentuan pendidikan nonformal.',
-    isi: 'Di bawah naungan Yayasan Bina Insan Marif Tigaraksa, PKBM Bintang menyelenggarakan pembelajaran berbasis Kurikulum Merdeka bagi seluruh jenjang kesetaraan.\n\nPendekatan ini memberi ruang bagi tutor untuk menyesuaikan pembelajaran tatap muka dan tugas mandiri dengan kebutuhan warga belajar yang beragam, termasuk peserta didik yang bekerja.\n\nRincian jadwal kelas per program: [ISI DATA RESMI: Jadwal tatap muka dan tutorial mandiri].',
+    isi: "Di bawah naungan Yayasan Bina Insan Ma'rif Tigaraksa, PKBM Bintang menyelenggarakan pembelajaran berbasis Kurikulum Merdeka bagi seluruh jenjang kesetaraan.\n\nPendekatan ini memberi ruang bagi tutor untuk menyesuaikan pembelajaran tatap muka dan tugas mandiri dengan kebutuhan warga belajar yang beragam, termasuk peserta didik yang bekerja. Jadwal kelas dikonfirmasi oleh pengurus.",
     gambar: null,
     gambar_keterangan: 'Foto: suasana belajar kelompok warga belajar Paket C IPS',
     status: 'terbit',
@@ -81,7 +81,7 @@ export const SEED_NEWS: NewsItem[] = [
     slug: 'panduan-verifikasi-berkas-calon-peserta-didik',
     ringkasan:
       'Ringkasan langkah verifikasi dokumen resmi setelah calon peserta didik mengirimkan formulir pra-pendaftaran daring.',
-    isi: 'Formulir daring di situs web ini berfungsi sebagai pra-pendaftaran untuk mendata calon peserta didik dalam satu pintu.\n\nPada tahap berikutnya, pengurus akan menghubungi nomor WhatsApp yang didaftarkan untuk menjadwalkan pemeriksaan berkas asli di sekretariat PKBM Bintang.\n\nDaftar berkas resmi yang disiapkan: [ISI DATA RESMI: Daftar berkas seperti KK, akta lahir, dan ijazah terakhir].',
+    isi: 'Formulir daring di situs web ini berfungsi sebagai pra-pendaftaran untuk mendata calon peserta didik dalam satu pintu.\n\nPada tahap berikutnya, pengurus akan menghubungi nomor yang didaftarkan untuk menjadwalkan pemeriksaan berkas di sekretariat PKBM Bintang.\n\nSebagai persiapan, calon peserta dapat menyiapkan Kartu Keluarga, akta kelahiran, serta ijazah atau rapor terakhir. Konfirmasikan daftar dokumen akhir kepada pengurus karena kebutuhan dapat berbeda menurut jenjang.',
     gambar: null,
     gambar_keterangan: 'Foto: persiapan verifikasi administrasi warga belajar',
     status: 'terbit',
@@ -109,7 +109,7 @@ export const SEED_ACTIVITIES: ActivityItem[] = [
     judul: 'Orientasi Awal Warga Belajar Baru',
     slug: 'orientasi-awal-warga-belajar-baru',
     tanggal: '2026-11-18',
-    lokasi: '[ISI DATA RESMI: Alamat Sekretariat PKBM Bintang, Kec. Tigaraksa]',
+    lokasi: 'PKBM Bintang, Kp. Pasirnangka, Desa Pasirnangka, Kecamatan Tigaraksa',
     deskripsi:
       'Pertemuan perkenalan tutor, pengenalan tata tertib pembelajaran, serta penyampaian alur belajar Kurikulum Merdeka bagi warga belajar baru Paket A, Paket B, dan Paket C IPS.',
     foto: null,
@@ -120,7 +120,7 @@ export const SEED_ACTIVITIES: ActivityItem[] = [
     judul: 'Bimbingan Pembelajaran Tatap Muka Akhir Pekan',
     slug: 'bimbingan-pembelajaran-tatap-muka-akhir-pekan',
     tanggal: '2026-11-09',
-    lokasi: '[ISI DATA RESMI: Ruang Belajar PKBM Bintang, Kec. Tigaraksa]',
+    lokasi: 'PKBM Bintang, Kp. Pasirnangka, Desa Pasirnangka, Kecamatan Tigaraksa',
     deskripsi:
       'Sesi diskusi mata pelajaran inti dan pendampingan modul mandiri bagi warga belajar Paket B dan Paket C IPS bersama tutor PKBM Bintang.',
     foto: null,
@@ -142,9 +142,9 @@ export const SEED_ACTIVITIES: ActivityItem[] = [
 export const SEED_BERANDA: SiteContentBeranda = {
   judul_hero: 'Belajar Paket A, B, dan C IPS di Tigaraksa.',
   subjudul_hero:
-    'Layanan pendidikan kesetaraan resmi di bawah Yayasan Bina Insan Marif Tigaraksa dengan Kurikulum Merdeka. Daftar dari rumah, pengurus kami menghubungi Anda.',
+    "Layanan pendidikan kesetaraan resmi di bawah Yayasan Bina Insan Ma'rif Tigaraksa dengan Kurikulum Merdeka. Daftar dari rumah, pengurus kami menghubungi Anda.",
   teks_tombol_utama: 'Daftar sekarang',
-  teks_tautan_wa: 'Tanya lewat WhatsApp',
+  teks_tautan_wa: 'Hubungi pengurus',
   foto_hero: null,
   foto_hero_keterangan: 'Foto: kegiatan belajar di PKBM Bintang Tigaraksa',
   judul_bagian_program: 'Pilihan Jenjang Pendidikan di PKBM Bintang',
@@ -154,45 +154,50 @@ export const SEED_BERANDA: SiteContentBeranda = {
 export const SEED_PROFIL: SiteContentProfil = {
   nama_lembaga: 'PKBM Bintang',
   npsn: 'P9996858',
-  yayasan: 'Yayasan Bina Insan Marif Tigaraksa',
+  yayasan: "Yayasan Bina Insan Ma'rif Tigaraksa",
   kecamatan: 'Kecamatan Tigaraksa',
   kabupaten: 'Kabupaten Tangerang',
   provinsi: 'Banten',
+  status_lembaga: 'Swasta',
   kurikulum: 'Kurikulum Merdeka',
   akreditasi: 'B',
-  izin_operasional: '[ISI DATA RESMI: Nomor Izin Operasional]',
-  tahun_berdiri: '[ISI DATA RESMI: Tahun Berdiri]',
+  izin_operasional: '400.3.2/Kep.502/I/Disdik/2024 (TMT 29 Januari 2024)',
+  tahun_berdiri: 'Belum tersedia',
+  ketua: 'Toto Heryanto, S.M.',
   foto_profil: null,
   foto_profil_keterangan: 'Foto: sekretariat dan ruang belajar PKBM Bintang',
   sejarah:
-    'PKBM Bintang adalah lembaga pendidikan nonformal di Kecamatan Tigaraksa, Kabupaten Tangerang, di bawah naungan Yayasan Bina Insan Marif Tigaraksa. Lembaga ini menyelenggarakan layanan pendidikan kesetaraan Paket A, Paket B, dan Paket C IPS bagi masyarakat yang membutuhkan akses pendidikan formal setara. [ISI DATA RESMI: Tambahan sejarah singkat resmi lembaga].',
-  visi: '[ISI DATA RESMI: Visi resmi PKBM Bintang]',
-  misi: [
-    '[ISI DATA RESMI: Misi pertama PKBM Bintang]',
-    '[ISI DATA RESMI: Misi kedua PKBM Bintang]',
-    '[ISI DATA RESMI: Misi ketiga PKBM Bintang]',
-  ],
+    "PKBM Bintang adalah lembaga pendidikan kesetaraan swasta di Kecamatan Tigaraksa, Kabupaten Tangerang, yang berada di bawah naungan Yayasan Bina Insan Ma'rif Tigaraksa.",
+  visi: 'Informasi visi resmi belum tersedia.',
+  misi: ['Informasi misi resmi belum tersedia.'],
 };
 
 export const SEED_KONTAK: SiteContentKontak = {
-  alamat: '[ISI DATA RESMI: Alamat lengkap PKBM Bintang, Kecamatan Tigaraksa, Kabupaten Tangerang]',
-  nomor_whatsapp: '[ISI DATA RESMI: Nomor WhatsApp Pengurus]',
-  whatsapp_tautan: '6280000000000',
-  instagram: '[ISI DATA RESMI: @akun_instagram_pkbm_bintang]',
-  instagram_url: '',
-  jam_layanan: '[ISI DATA RESMI: Hari dan jam layanan sekretariat]',
-  peta_label: '[ISI DATA RESMI: Tautan Google Maps Lokasi PKBM Bintang]',
-  peta_url: '',
+  alamat:
+    'Jl. Aria Jaya Santika, Kp. Pasirnangka RT 004/RW 002, Desa Pasirnangka, Kecamatan Tigaraksa, Kabupaten Tangerang, Banten',
+  email: 'pkbmbintang2020@gmail.com',
+  nomor_whatsapp: '',
+  whatsapp_tautan: '',
+  instagram: '@pkbm_bintang',
+  instagram_url: 'https://www.instagram.com/pkbmbintang.tigaraksa/',
+  tiktok: '@pkbm.bintang',
+  tiktok_url: 'https://www.tiktok.com/@pkbm.bintang',
+  jam_layanan:
+    'Jam layanan sekretariat belum diinformasikan. Silakan hubungi melalui email atau Instagram untuk membuat janji kunjungan.',
+  peta_label: 'Cari alamat sekretariat di Google Maps',
+  peta_url:
+    'https://www.google.com/maps/search/?api=1&query=Jl.%20Aria%20Jaya%20Santika%2C%20Kp.%20Pasirnangka%20RT%20004%2FRW%20002%2C%20Desa%20Pasirnangka%2C%20Kecamatan%20Tigaraksa%2C%20Kabupaten%20Tangerang%2C%20Banten',
 };
 
 export const SEED_INFO_PENDAFTARAN: SiteContentInfoPendaftaran = {
   ringkasan:
-    'Pendaftaran di situs web ini merupakan tahap pra-pendaftaran satu pintu. Pengurus akan menghubungi nomor WhatsApp Anda untuk konfirmasi jadwal verifikasi berkas.',
-  jadwal_pendaftaran: '[ISI DATA RESMI: Jadwal gelombang pendaftaran dan jam tatap muka]',
+    'Pendaftaran di situs web ini merupakan tahap pra-pendaftaran satu pintu. Pengurus akan menghubungi Anda untuk konfirmasi jadwal verifikasi berkas.',
+  jadwal_pendaftaran:
+    'Pra-pendaftaran dapat diajukan melalui situs ini. Jadwal verifikasi berkas dan pembelajaran akan dikonfirmasi oleh pengurus setelah pendaftar dihubungi.',
   syarat: [
     'Mengisi formulir pra-pendaftaran daring dengan data calon peserta dan orang tua/wali yang benar.',
     'Menyetujui penggunaan data untuk keperluan administrasi pendaftaran PKBM Bintang.',
-    '[ISI DATA RESMI: Syarat dokumen fisik seperti fotokopi KK, akta kelahiran, dan ijazah/rapor terakhir].',
+    'Sebagai persiapan, calon peserta dapat menyiapkan Kartu Keluarga, akta kelahiran, serta ijazah atau rapor terakhir. Konfirmasikan daftar dokumen akhir kepada pengurus karena kebutuhan dapat berbeda menurut jenjang.',
   ],
   alur: [
     {
@@ -203,9 +208,9 @@ export const SEED_INFO_PENDAFTARAN: SiteContentInfoPendaftaran = {
     },
     {
       langkah: 2,
-      judul: 'Pengurus menghubungi lewat WhatsApp',
+      judul: 'Pengurus menghubungi pendaftar',
       deskripsi:
-        'Pengurus PKBM Bintang meninjau data masuk dan menghubungi nomor WhatsApp yang Anda daftarkan untuk menjadwalkan pertemuan.',
+        'Pengurus PKBM Bintang meninjau data masuk dan menghubungi nomor yang Anda daftarkan untuk menjadwalkan pertemuan.',
     },
     {
       langkah: 3,
@@ -230,7 +235,7 @@ export const SEED_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     id: 'kb-seed-2',
     kategori: 'syarat_pendaftaran',
     topik: 'Cara dan syarat pra-pendaftaran daring',
-    isi: 'Calon peserta didik mengisi formulir pra-pendaftaran di website resmi (nama calon peserta, tanggal lahir, program pilihan, nama orang tua/wali, nomor WhatsApp, alamat singkat, dan persetujuan penggunaan data). Setelah itu, pengurus menghubungi untuk verifikasi berkas fisik: [ISI DATA RESMI: Daftar berkas fisik].',
+    isi: 'Calon peserta didik mengisi formulir pra-pendaftaran di website resmi (nama calon peserta, tanggal lahir, program pilihan, nama orang tua/wali, nomor WhatsApp, alamat singkat, dan persetujuan penggunaan data). Sebagai persiapan verifikasi, siapkan Kartu Keluarga, akta kelahiran, serta ijazah atau rapor terakhir; pengurus akan mengonfirmasi daftar dokumen akhir sesuai jenjang.',
     status: 'disetujui',
     created_at: '2026-11-01T08:05:00Z',
     updated_at: '2026-11-01T08:05:00Z',
@@ -239,7 +244,7 @@ export const SEED_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     id: 'kb-seed-3',
     kategori: 'jadwal',
     topik: 'Jadwal pendaftaran dan kegiatan belajar',
-    isi: 'Pra-pendaftaran daring dapat diisi kapan saja melalui halaman Daftar. Untuk jadwal gelombang pendaftaran dan jadwal tatap muka per program: [ISI DATA RESMI: Jadwal resmi dari pengurus].',
+    isi: 'Pra-pendaftaran dapat diajukan melalui situs ini. Jadwal verifikasi berkas dan pembelajaran akan dikonfirmasi oleh pengurus setelah pendaftar dihubungi.',
     status: 'disetujui',
     created_at: '2026-11-01T08:10:00Z',
     updated_at: '2026-11-01T08:10:00Z',
@@ -248,7 +253,7 @@ export const SEED_KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     id: 'kb-seed-4',
     kategori: 'kontak',
     topik: 'Alamat dan kontak pengurus PKBM Bintang',
-    isi: 'PKBM Bintang berada di bawah Yayasan Bina Insan Marif Tigaraksa, Kecamatan Tigaraksa, Kabupaten Tangerang. Alamat lengkap dan nomor WhatsApp pengurus: [ISI DATA RESMI: Alamat dan nomor WhatsApp pengurus].',
+    isi: "PKBM Bintang berada di bawah Yayasan Bina Insan Ma'rif Tigaraksa. Alamat sekretariat: Jl. Aria Jaya Santika, Kp. Pasirnangka RT 004/RW 002, Desa Pasirnangka, Kecamatan Tigaraksa, Kabupaten Tangerang, Banten. Email: pkbmbintang2020@gmail.com. Instagram: @pkbm_bintang (https://www.instagram.com/pkbmbintang.tigaraksa/). TikTok: @pkbm.bintang (https://www.tiktok.com/@pkbm.bintang).",
     status: 'disetujui',
     created_at: '2026-11-01T08:15:00Z',
     updated_at: '2026-11-01T08:15:00Z',

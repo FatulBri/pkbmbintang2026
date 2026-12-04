@@ -6,6 +6,7 @@ import { BintangMonument3D } from '@/components/three/BintangMonument3D';
 import { InteractiveProgramSection } from '@/components/home/InteractiveProgramSection';
 import { InteractiveAlurSteps } from '@/components/home/InteractiveAlurSteps';
 import {
+  buildEmailUrl,
   buildWhatsAppUrl,
   formatTanggalIndonesia,
   getActivities,
@@ -41,6 +42,8 @@ export default async function HomePage() {
     kontak.whatsapp_tautan,
     'Halo pengurus PKBM Bintang, saya ingin menanyakan informasi program dan pendaftaran.'
   );
+  const emailHref = buildEmailUrl(kontak.email, 'Informasi program dan pendaftaran PKBM Bintang');
+  const contactHref = waHref ?? emailHref;
 
   return (
     <PublicShell>
@@ -69,15 +72,17 @@ export default async function HomePage() {
                   >
                     {beranda.teks_tombol_utama}
                   </Link>
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid="hero-cta-whatsapp"
-                    className="inline-flex min-h-[44px] items-center whitespace-nowrap text-base font-semibold text-ungu underline underline-offset-4 transition-colors duration-150 hover:text-hijau"
-                  >
-                    {beranda.teks_tautan_wa}
-                  </a>
+                  {contactHref && (
+                    <a
+                      href={contactHref}
+                      target={waHref ? '_blank' : undefined}
+                      rel={waHref ? 'noopener noreferrer' : undefined}
+                      data-testid="hero-cta-whatsapp"
+                      className="inline-flex min-h-[44px] items-center whitespace-nowrap text-base font-semibold text-ungu underline underline-offset-4 transition-colors duration-150 hover:text-hijau"
+                    >
+                      {waHref ? beranda.teks_tautan_wa : 'Hubungi lewat email'}
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -266,18 +271,24 @@ export default async function HomePage() {
               </div>
 
               <div className="flex flex-col items-start gap-3 border-t border-garis pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                <p className="text-sm font-semibold text-tinta">Layanan WhatsApp Pengurus</p>
-                <p className="text-sm text-tinta-redup">{kontak.nomor_whatsapp}</p>
+                <p className="text-sm font-semibold text-tinta">
+                  {waHref ? 'Layanan WhatsApp Pengurus' : 'Email Pengurus'}
+                </p>
+                <p className="text-sm text-tinta-redup">
+                  {waHref ? kontak.nomor_whatsapp : kontak.email}
+                </p>
                 <div className="mt-2 flex flex-wrap gap-3">
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid="home-whatsapp-link"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
-                  >
-                    Chat WhatsApp Pengurus
-                  </a>
+                  {contactHref && (
+                    <a
+                      href={contactHref}
+                      target={waHref ? '_blank' : undefined}
+                      rel={waHref ? 'noopener noreferrer' : undefined}
+                      data-testid="home-whatsapp-link"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+                    >
+                      {waHref ? 'Chat WhatsApp Pengurus' : 'Kirim Email Pengurus'}
+                    </a>
+                  )}
                   <Link
                     href="/kontak"
                     className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-ungu px-5 py-2.5 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"

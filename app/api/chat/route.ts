@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       {
         jenis_hasil: 'galat',
         pesan:
-          'Terlalu banyak pertanyaan dalam waktu singkat. Mohon tunggu sebentar atau hubungi pengurus PKBM Bintang melalui WhatsApp.',
+          'Terlalu banyak pertanyaan dalam waktu singkat. Mohon tunggu sebentar atau hubungi pengurus PKBM Bintang melalui email atau Instagram.',
       },
       {
         status: 429,

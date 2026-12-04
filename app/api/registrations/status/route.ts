@@ -7,7 +7,7 @@ import {
   type RateLimitBucket,
 } from '@/lib/security/rate-limit';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
-import { isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { isSupabaseConfigured, isSupabaseSchemaReady } from '@/lib/supabase/server';
 import type { RegistrationStatus } from '@/lib/types';
 import {
   maskApplicantName,
@@ -25,7 +25,7 @@ const STATUS_RINGKAS_MAP: Record<RegistrationStatus, string> = {
   Terverifikasi:
     'Berkas pra-pendaftaran Anda telah terverifikasi. Silakan ikuti arahan jadwal orientasi dan daftar ulang dari pengurus.',
   Ditolak:
-    'Pengajuan belum dapat diproses atau dibatalkan. Hubungi pengurus PKBM Bintang melalui WhatsApp untuk konfirmasi lebih lanjut.',
+    'Pengajuan belum dapat diproses atau dibatalkan. Hubungi pengurus PKBM Bintang melalui email atau Instagram untuk konfirmasi lebih lanjut.',
 };
 
 const NO_STORE_HEADERS = {
@@ -97,6 +97,17 @@ export async function POST(req: NextRequest) {
   const { nomor_referensi, tanggal_lahir } = parsed.data;
   const schemaReady = await isSupabaseSchemaReady();
 
+  if (isSupabaseConfigured() && !schemaReady) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message:
+          'Basis data sedang tidak dapat diakses. Silakan coba pengecekan kembali beberapa saat lagi.',
+      },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
+
   let matched:
     | {
         nomor_referensi: string;
@@ -115,7 +126,7 @@ export async function POST(req: NextRequest) {
         {
           ok: false,
           message:
-            'Layanan pengecekan status daring belum aktif pada peladen. Silakan konfirmasi langsung melalui WhatsApp pengurus.',
+            'Layanan pengecekan status daring belum aktif pada peladen. Silakan hubungi pengurus melalui email yang tercantum di halaman Kontak.',
         },
         { status: 503, headers: NO_STORE_HEADERS }
       );

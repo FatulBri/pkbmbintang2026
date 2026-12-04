@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { RegistrationStatusLookup } from '@/components/registration/RegistrationStatusLookup';
-import { buildWhatsAppUrl, getKontakContent } from '@/lib/data/public-queries';
+import {
+  buildEmailUrl,
+  buildWhatsAppUrl,
+  getKontakContent,
+} from '@/lib/data/public-queries';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +23,9 @@ export default async function CekStatusPendaftaranPage({
 }) {
   const [sp, kontak] = await Promise.all([searchParams, getKontakContent()]);
   const initialRef = (sp.ref || '').trim();
-  const whatsappBaseUrl = buildWhatsAppUrl(kontak.whatsapp_tautan);
+  const contactUrl =
+    buildWhatsAppUrl(kontak.whatsapp_tautan) ??
+    buildEmailUrl(kontak.email, 'Bantuan pengecekan status pendaftaran');
 
   return (
     <PublicShell>
@@ -50,7 +56,7 @@ export default async function CekStatusPendaftaranPage({
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <RegistrationStatusLookup
             initialRef={initialRef}
-            whatsappBaseUrl={whatsappBaseUrl}
+            contactUrl={contactUrl}
           />
         </div>
       </section>

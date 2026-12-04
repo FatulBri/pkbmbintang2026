@@ -15,21 +15,18 @@ Dokumen ini mencatat seluruh hal yang belum dirinci di `docs/PRD.md`, klarifikas
 4. **Penyedia LLM dan model (`LLM_MODEL`)**: Perlu ditetapkan sebelum tahap implementasi chatbot aktif.
 5. **Lingkungan deploy pengujian**: Menentukan apakah pengujian Playwright akhir dijalankan secara lokal atau pada staging sementara.
 
-## 3. Daftar Data Resmi yang Masih Menggunakan Placeholder `[ISI DATA RESMI]`
+## 3. Data Resmi yang Masih Perlu Dikonfirmasi
 
-Seluruh data berikut sengaja tidak dikarang pada `supabase/seed.sql` maupun halaman publik:
+Data berikut belum diberikan dan karena itu ditandai sebagai belum tersedia atau disampaikan sebagai panduan umum:
 
-1. **Legalitas & Sejarah (`site_content` -> `profil`)**:
-   - Nomor Izin Operasional resmi.
-   - Tahun berdiri dan sejarah ringkas PKBM Bintang.
-   - Teks resmi Visi dan Misi PKBM Bintang.
+1. **Profil (`site_content` -> `profil`)**:
+   - Tahun berdiri.
+   - Rumusan visi dan misi resmi.
 2. **Kontak & Lokasi (`site_content` -> `kontak`)**:
-   - Alamat lengkap sekretariat PKBM Bintang (kampung/jalan, RT/RW, desa/kelurahan, kode pos di Kecamatan Tigaraksa).
    - Nomor WhatsApp resmi pengurus aktif untuk layanan informasi dan eskalasi chatbot (`WHATSAPP_PENGURUS`).
-   - Akun Instagram resmi PKBM Bintang.
-   - Tautan Google Maps / koordinat lokasi resmi.
-   - Jam operasional layanan sekretariat.
+   - Jam layanan sekretariat.
+   - Pin atau koordinat Google Maps yang tepat; tautan saat ini hanya mencari alamat yang diberikan.
 3. **Informasi Pendaftaran (`site_content` -> `info_pendaftaran` & `knowledge_entries`)**:
    - Jadwal belajar masing-masing program (Paket A, Paket B, Paket C IPS).
    - Jadwal pembukaan gelombang pendaftaran dan batas tanggal resmi.
-   - Daftar berkas fisik resmi yang dibawa calon peserta didik saat verifikasi tatap muka (KK, akta kelahiran, ijazah terakhir, pas foto, dll.).
+   - Daftar akhir dokumen yang diminta untuk tiap jenjang. Situs saat ini menampilkan panduan umum dan meminta calon pendaftar mengonfirmasi daftar final kepada pengurus.

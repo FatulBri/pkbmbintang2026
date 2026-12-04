@@ -314,7 +314,7 @@ export function ContentManager({
             </div>
             <div>
               <label htmlFor="br-wa" className="block text-sm font-semibold text-tinta">
-                Teks Tautan WhatsApp
+                Teks Tautan Kontak
               </label>
               <input
                 id="br-wa"
@@ -460,6 +460,16 @@ export function ContentManager({
               />
             </div>
             <div>
+              <label className="block text-sm font-semibold text-tinta">Status Lembaga</label>
+              <input
+                type="text"
+                required
+                value={profil.status_lembaga}
+                onChange={(e) => setProfil({ ...profil, status_lembaga: e.target.value })}
+                className="mt-1.5 h-12 w-full rounded-[4px] border border-garis bg-white px-3.5 text-sm text-tinta"
+              />
+            </div>
+            <div>
               <label className="block text-sm font-semibold text-tinta">Akreditasi</label>
               <input
                 type="text"
@@ -476,6 +486,16 @@ export function ContentManager({
                 required
                 value={profil.tahun_berdiri}
                 onChange={(e) => setProfil({ ...profil, tahun_berdiri: e.target.value })}
+                className="mt-1.5 h-12 w-full rounded-[4px] border border-garis bg-white px-3.5 text-sm text-tinta"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-tinta">Ketua PKBM</label>
+              <input
+                type="text"
+                required
+                value={profil.ketua}
+                onChange={(e) => setProfil({ ...profil, ketua: e.target.value })}
                 className="mt-1.5 h-12 w-full rounded-[4px] border border-garis bg-white px-3.5 text-sm text-tinta"
               />
             </div>
@@ -947,30 +967,39 @@ export function ContentManager({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
+              <label className="block text-sm font-semibold text-tinta">Email Pengurus</label>
+              <input
+                type="email"
+                required
+                value={kontak.email}
+                onChange={(e) => setKontak({ ...kontak, email: e.target.value })}
+                placeholder="nama@contoh.id"
+                className="mt-1.5 h-12 w-full rounded-[4px] border border-garis bg-white px-3.5 text-sm text-tinta"
+              />
+            </div>
+            <div>
               <label className="block text-sm font-semibold text-tinta">
-                Tampilan Nomor WhatsApp Pengurus
+                Tampilan Nomor WhatsApp Pengurus (Opsional)
               </label>
               <input
                 type="text"
-                required
                 data-testid="content-kontak-wa-label"
                 value={kontak.nomor_whatsapp}
                 onChange={(e) => setKontak({ ...kontak, nomor_whatsapp: e.target.value })}
-                placeholder="0812-xxxx-xxxx (Admin PKBM Bintang)"
+                placeholder="Kosongkan jika belum tersedia"
                 className="mt-1.5 h-12 w-full rounded-[4px] border border-tinta bg-white px-3.5 text-sm text-tinta"
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-tinta">
-                Nomor Tujuan Tautan WhatsApp (628...)
+                Nomor Tujuan Tautan WhatsApp (Opsional)
               </label>
               <input
                 type="text"
-                required
                 data-testid="content-kontak-wa-tautan"
                 value={kontak.whatsapp_tautan}
                 onChange={(e) => setKontak({ ...kontak, whatsapp_tautan: e.target.value })}
-                placeholder="62812xxxxxxxx"
+                placeholder="Kosongkan jika belum tersedia"
                 className="mt-1.5 h-12 w-full rounded-[4px] border border-tinta bg-white px-3.5 font-mono text-sm text-tinta"
               />
             </div>
@@ -993,6 +1022,26 @@ export function ContentManager({
                 value={kontak.instagram_url}
                 onChange={(e) => setKontak({ ...kontak, instagram_url: e.target.value })}
                 placeholder="https://instagram.com/..."
+                className="mt-1.5 h-12 w-full rounded-[4px] border border-garis bg-white px-3.5 text-sm text-tinta"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-tinta">Nama Akun TikTok</label>
+              <input
+                type="text"
+                required
+                value={kontak.tiktok}
+                onChange={(e) => setKontak({ ...kontak, tiktok: e.target.value })}
+                className="mt-1.5 h-12 w-full rounded-[4px] border border-garis bg-white px-3.5 text-sm text-tinta"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-tinta">URL TikTok (Opsional)</label>
+              <input
+                type="text"
+                value={kontak.tiktok_url}
+                onChange={(e) => setKontak({ ...kontak, tiktok_url: e.target.value })}
+                placeholder="https://www.tiktok.com/@..."
                 className="mt-1.5 h-12 w-full rounded-[4px] border border-garis bg-white px-3.5 text-sm text-tinta"
               />
             </div>

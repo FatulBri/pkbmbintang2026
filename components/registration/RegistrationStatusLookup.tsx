@@ -9,7 +9,7 @@ import type { RegistrationStatus } from '@/lib/types';
 
 interface RegistrationStatusLookupProps {
   initialRef?: string;
-  whatsappBaseUrl: string;
+  contactUrl: string | null;
 }
 
 interface LookupResult {
@@ -52,7 +52,7 @@ const STATUS_STYLE_MAP: Record<
 
 export function RegistrationStatusLookup({
   initialRef = '',
-  whatsappBaseUrl,
+  contactUrl,
 }: RegistrationStatusLookupProps) {
   const [nomorReferensi, setNomorReferensi] = useState(initialRef.trim().toUpperCase());
   const [tanggalLahir, setTanggalLahir] = useState('');
@@ -136,14 +136,6 @@ export function RegistrationStatusLookup({
   };
 
   const statusVisual = result ? STATUS_STYLE_MAP[result.status] : null;
-  const waHref = result
-    ? `${whatsappBaseUrl}?text=${encodeURIComponent(
-        `Halo pengurus PKBM Bintang, saya ingin mengonfirmasi status pendaftaran dengan nomor referensi ${result.nomor_referensi}.`
-      )}`
-    : `${whatsappBaseUrl}?text=${encodeURIComponent(
-        'Halo pengurus PKBM Bintang, saya memerlukan bantuan pengecekan status pendaftaran.'
-      )}`;
-
   return (
     <div className="space-y-8">
       <form
@@ -324,14 +316,20 @@ export function RegistrationStatusLookup({
           </div>
 
           <div className="mt-6 flex flex-wrap gap-4 border-t border-garis pt-5">
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
-            >
-              Hubungi Pengurus via WhatsApp
-            </a>
+            {contactUrl && (
+              <a
+                href={contactUrl}
+                target={contactUrl.startsWith('https://') ? '_blank' : undefined}
+                rel={
+                  contactUrl.startsWith('https://') ? 'noopener noreferrer' : undefined
+                }
+                className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+              >
+                {contactUrl.startsWith('mailto:')
+                  ? 'Hubungi Pengurus lewat Email'
+                  : 'Hubungi Pengurus via WhatsApp'}
+              </a>
+            )}
             <Link
               href="/pendaftaran/informasi"
               className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-garis bg-kertas px-5 py-2.5 text-sm font-semibold text-tinta transition-colors duration-150 hover:border-tinta"
