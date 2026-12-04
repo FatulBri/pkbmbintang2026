@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ERROR_MESSAGE, handleChatMessage } from '@/lib/chatbot/service';
+import { handleChatMessage } from '@/lib/chatbot/service';
 import { recordAnonymousChatLog } from '@/lib/data/admin-queries';
+import { t } from '@/lib/i18n';
+import { LOCALE_COOKIE, type Locale } from '@/lib/preferences';
 import {
   checkRateLimit,
   getClientIpFromHeaders,
   type RateLimitBucket,
 } from '@/lib/security/rate-limit';
 import { chatRequestSchema } from '@/lib/validation/chat';
+
+function getRequestLocale(req: NextRequest): Locale {
+  return req.cookies.get(LOCALE_COOKIE)?.value === 'en' ? 'en' : 'id';
+}
 
 const RATE_WINDOW_MS = 60 * 1000;
 const MAX_CHAT_REQUESTS_PER_MINUTE = 30;
@@ -23,6 +29,7 @@ function getRateLimitMap(): Map<string, RateLimitBucket> {
 }
 
 export async function POST(req: NextRequest) {
+  const cookieLocale = getRequestLocale(req);
   const ip = getClientIpFromHeaders(req.headers);
   const rateResult = checkRateLimit(
     getRateLimitMap(),
@@ -34,8 +41,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         jenis_hasil: 'galat',
-        pesan:
-          'Terlalu banyak pertanyaan dalam waktu singkat. Mohon tunggu sebentar atau hubungi pengurus PKBM Bintang melalui email atau Instagram.',
+        pesan: t(cookieLocale, 'chatRateLimit'),
       },
       {
         status: 429,
@@ -54,7 +60,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         jenis_hasil: 'galat',
-        pesan: 'Format permintaan tidak valid. Silakan tulis ulang pertanyaan Anda.',
+        pesan: t(cookieLocale, 'chatInvalidRequest'),
       },
       { status: 400 }
     );
@@ -65,16 +71,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         jenis_hasil: 'galat',
-        pesan: parsed.error.issues[0]?.message || 'Pertanyaan tidak valid.',
+        pesan:
+          cookieLocale === 'id'
+            ? parsed.error.issues[0]?.message || t('id', 'chatInvalidQuestion')
+            : t('en', 'chatInvalidQuestion'),
       },
       { status: 400 }
     );
   }
 
   const question = parsed.data.pesan;
+  const locale = parsed.data.locale ?? cookieLocale;
 
   try {
-    const result = await handleChatMessage(question);
+    const result = await handleChatMessage(question, locale);
 
     try {
       await recordAnonymousChatLog(question, result.jenis_hasil);
@@ -99,7 +109,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         jenis_hasil: 'galat',
-        pesan: ERROR_MESSAGE,
+        pesan: t(locale, 'assistantError'),
       },
       { status: 200 }
     );

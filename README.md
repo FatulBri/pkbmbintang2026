@@ -57,7 +57,11 @@ Jika menggunakan **Supabase CLI** secara lokal:
    2. `supabase/migrations/202612020002_profiles_email.sql`
    3. `supabase/migrations/202612020003_knowledge_public_read.sql`
    4. `supabase/migrations/202612040001_official_school_profile_contact.sql`
-   5. `supabase/seed.sql`
+   5. `supabase/migrations/202612040002_update_contact_map_url.sql`
+   6. `supabase/migrations/202612040003_established_year_2020.sql`
+   7. `supabase/migrations/202612040004_profile_photo_caption.sql`
+   8. `supabase/migrations/202612040005_profile_vision_mission.sql`
+   9. `supabase/seed.sql`
 
    Untuk database yang sudah berisi data, terapkan hanya migration baru yang belum pernah dijalankan. Jangan jalankan ulang `supabase/seed.sql` pada database aktif karena seed mengisi ulang konten awal.
 

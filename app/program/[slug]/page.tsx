@@ -5,6 +5,8 @@ import { ArrowLeft } from 'lucide-react';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { PhotoPlaceholder } from '@/components/PhotoPlaceholder';
 import { getInfoPendaftaranContent, getProgramBySlug } from '@/lib/data/public-queries';
+import { getUserPreferences } from '@/lib/i18n-server';
+import { t } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +32,10 @@ export default async function ProgramDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [program, infoPendaftaran] = await Promise.all([
+  const [program, infoPendaftaran, { locale }] = await Promise.all([
     getProgramBySlug(slug),
     getInfoPendaftaranContent(),
+    getUserPreferences(),
   ]);
 
   if (!program) {
@@ -48,13 +51,13 @@ export default async function ProgramDetailPage({
             className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-ungu hover:text-hijau"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke daftar program</span>
+            <span>{t(locale, 'programBack')}</span>
           </Link>
 
           <div className="mt-6 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <p className="text-sm font-semibold text-ungu">
-                {program.jenjang} · Akreditasi {program.akreditasi}
+                {program.jenjang} · {t(locale, 'profileAccreditation')} {program.akreditasi}
               </p>
               <h1 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
                 Program {program.nama}
@@ -63,11 +66,11 @@ export default async function ProgramDetailPage({
 
               <dl className="mt-8 grid grid-cols-1 border-y border-garis py-5 sm:grid-cols-2 sm:gap-6">
                 <div>
-                  <dt className="text-xs font-medium text-tinta-redup">Kurikulum</dt>
+                  <dt className="text-xs font-medium text-tinta-redup">{t(locale, 'programCurriculum')}</dt>
                   <dd className="mt-1 text-base font-semibold text-tinta">{program.kurikulum}</dd>
                 </div>
                 <div className="mt-4 sm:mt-0">
-                  <dt className="text-xs font-medium text-tinta-redup">Jadwal Belajar</dt>
+                  <dt className="text-xs font-medium text-tinta-redup">{t(locale, 'programSchedule')}</dt>
                   <dd className="mt-1 text-sm text-tinta">{infoPendaftaran.jadwal_pendaftaran}</dd>
                 </div>
               </dl>
@@ -78,13 +81,13 @@ export default async function ProgramDetailPage({
                   data-testid="program-detail-cta-daftar"
                   className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] bg-hijau px-6 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
                 >
-                  Daftar Program {program.nama}
+                  {t(locale, 'programApply')} {program.nama}
                 </Link>
                 <Link
                   href="/pendaftaran/informasi"
                   className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] border border-ungu px-5 py-3 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
                 >
-                  Baca syarat pendaftaran
+                  {t(locale, 'programReadRequirements')}
                 </Link>
               </div>
             </div>

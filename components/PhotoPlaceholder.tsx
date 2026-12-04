@@ -67,7 +67,7 @@ export function PhotoPlaceholder({
         <div className="max-w-[36ch]">
           <p className="text-sm font-medium text-tinta">{labelText}</p>
           <p className="mt-1 text-xs text-tinta-redup">
-            [ISI DATA RESMI: Foto dokumentasi PKBM Bintang]
+            Foto dokumentasi belum tersedia.
           </p>
         </div>
       </div>

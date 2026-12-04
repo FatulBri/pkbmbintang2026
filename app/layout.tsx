@@ -1,17 +1,19 @@
 import type { Metadata } from 'next';
-import { Fraunces, Public_Sans } from 'next/font/google';
+import { Lora, Manrope } from 'next/font/google';
+import { getUserPreferences } from '@/lib/i18n-server';
 import './globals.css';
 
-const fraunces = Fraunces({
+const lora = Lora({
   subsets: ['latin'],
-  variable: '--font-fraunces',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-lora',
   display: 'swap',
 });
 
-const publicSans = Public_Sans({
+const manrope = Manrope({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-public-sans',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-manrope',
   display: 'swap',
 });
 
@@ -24,13 +26,19 @@ export const metadata: Metadata = {
     'Sistem informasi resmi dan formulir pra-pendaftaran satu pintu PKBM Bintang, Kecamatan Tigaraksa, Kabupaten Tangerang.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { locale, theme } = await getUserPreferences();
+
   return (
-    <html lang="id" className={`${fraunces.variable} ${publicSans.variable}`}>
+    <html
+      lang={locale}
+      data-theme={theme}
+      className={`${lora.variable} ${manrope.variable}`}
+    >
       <body className="min-h-screen bg-kertas text-tinta font-sans antialiased">
         {children}
       </body>

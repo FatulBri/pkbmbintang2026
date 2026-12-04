@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { PhotoPlaceholder } from '@/components/PhotoPlaceholder';
-import { formatTanggalIndonesia, getPublishedNewsBySlug } from '@/lib/data/public-queries';
+import { getPublishedNewsBySlug } from '@/lib/data/public-queries';
+import { getUserPreferences } from '@/lib/i18n-server';
+import { formatDateForLocale, t } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +16,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const item = await getPublishedNewsBySlug(slug);
+  const [item, { locale }] = await Promise.all([
+    getPublishedNewsBySlug(slug),
+    getUserPreferences(),
+  ]);
   if (!item) {
     return { title: 'Berita Tidak Ditemukan' };
   }
@@ -30,7 +35,10 @@ export default async function BeritaDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = await getPublishedNewsBySlug(slug);
+  const [item, { locale }] = await Promise.all([
+    getPublishedNewsBySlug(slug),
+    getUserPreferences(),
+  ]);
 
   if (!item) {
     notFound();
@@ -47,12 +55,12 @@ export default async function BeritaDetailPage({
             className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-ungu hover:text-hijau"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke daftar berita</span>
+            <span>{t(locale, 'newsBack')}</span>
           </Link>
 
           <header className="mt-6 border-b border-garis pb-6">
             <p className="text-xs font-medium text-tinta-redup">
-              {formatTanggalIndonesia(item.tanggal_terbit)} · {item.penulis_nama}
+              {formatDateForLocale(item.tanggal_terbit ?? '', locale)} · {item.penulis_nama}
             </p>
             <h1 className="mt-3 font-serif text-3xl font-semibold sm:text-4xl">{item.judul}</h1>
           </header>

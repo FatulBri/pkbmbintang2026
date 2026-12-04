@@ -169,14 +169,16 @@ values
       'kurikulum', 'Kurikulum Merdeka',
       'akreditasi', 'B',
       'izin_operasional', '400.3.2/Kep.502/I/Disdik/2024 (TMT 29 Januari 2024)',
-      'tahun_berdiri', 'Belum tersedia',
+      'tahun_berdiri', '2020',
       'ketua', 'Toto Heryanto, S.M.',
       'foto_profil', null,
       'foto_profil_keterangan', 'Foto: sekretariat dan ruang belajar PKBM Bintang',
-      'sejarah', 'PKBM Bintang adalah lembaga pendidikan kesetaraan swasta di Kecamatan Tigaraksa, Kabupaten Tangerang, yang berada di bawah naungan Yayasan Bina Insan Ma''rif Tigaraksa.',
-      'visi', 'Informasi visi resmi belum tersedia.',
+      'sejarah', 'PKBM Bintang merupakan lembaga pendidikan nonformal resmi dan terakreditasi B yang menyediakan program kesetaraan Paket A, Paket B, dan Paket C IPS. Berdiri pada tahun 2020, PKBM Bintang berkomitmen memberikan kesempatan pendidikan yang setara bagi seluruh masyarakat. PKBM Bintang berada di Kecamatan Tigaraksa, Kabupaten Tangerang, di bawah naungan Yayasan Bina Insan Ma''rif Tigaraksa.',
+      'visi', 'Terciptanya masyarakat yang cerdas, terampil, kreatif, disiplin, memiliki daya saing, serta berakhlak mulia.',
       'misi', jsonb_build_array(
-        'Informasi misi resmi belum tersedia.'
+        'Menyelenggarakan layanan pembelajaran berbasis kebutuhan masyarakat.',
+        'Mengembangkan dan memfasilitasi usaha-usaha pembelajaran dan pemberdayaan masyarakat secara dinamis sesuai dengan kebutuhan masyarakat setempat.',
+        'Meningkatkan kualitas pendidikan masyarakat agar memiliki daya saing melalui pendidikan nonformal.'
       )
     )
   ),
@@ -194,7 +196,7 @@ values
       'tiktok_url', 'https://www.tiktok.com/@pkbm.bintang',
       'jam_layanan', 'Jam layanan sekretariat belum diinformasikan. Silakan hubungi melalui email atau Instagram untuk membuat janji kunjungan.',
       'peta_label', 'Cari alamat sekretariat di Google Maps',
-      'peta_url', 'https://www.google.com/maps/search/?api=1&query=Jl.%20Aria%20Jaya%20Santika%2C%20Kp.%20Pasirnangka%20RT%20004%2FRW%20002%2C%20Desa%20Pasirnangka%2C%20Kecamatan%20Tigaraksa%2C%20Kabupaten%20Tangerang%2C%20Banten'
+      'peta_url', 'https://maps.app.goo.gl/8GUhr7LUPTKa39DP7'
     )
   ),
   (
@@ -256,6 +258,12 @@ values
     'kontak',
     'Alamat dan kontak pengurus PKBM Bintang',
     'PKBM Bintang berada di bawah Yayasan Bina Insan Ma''rif Tigaraksa. Alamat sekretariat: Jl. Aria Jaya Santika, Kp. Pasirnangka RT 004/RW 002, Desa Pasirnangka, Kecamatan Tigaraksa, Kabupaten Tangerang, Banten. Email: pkbmbintang2020@gmail.com. Instagram: @pkbm_bintang (https://www.instagram.com/pkbmbintang.tigaraksa/). TikTok: @pkbm.bintang (https://www.tiktok.com/@pkbm.bintang).',
+    'disetujui'
+  ),
+  (
+    'faq',
+    'Tahun berdiri dan profil PKBM Bintang',
+    'PKBM Bintang merupakan lembaga pendidikan nonformal resmi dan terakreditasi B yang menyediakan program kesetaraan Paket A, Paket B, dan Paket C IPS. Berdiri pada tahun 2020, PKBM Bintang berkomitmen memberikan kesempatan pendidikan yang setara bagi seluruh masyarakat. PKBM Bintang berada di Kecamatan Tigaraksa, Kabupaten Tangerang, di bawah naungan Yayasan Bina Insan Ma''rif Tigaraksa.\n\nVisi: Terciptanya masyarakat yang cerdas, terampil, kreatif, disiplin, memiliki daya saing, serta berakhlak mulia.\n\nMisi utama:\n1. Menyelenggarakan layanan pembelajaran berbasis kebutuhan masyarakat.\n2. Mengembangkan dan memfasilitasi usaha-usaha pembelajaran dan pemberdayaan masyarakat secara dinamis sesuai dengan kebutuhan masyarakat setempat.\n3. Meningkatkan kualitas pendidikan masyarakat agar memiliki daya saing melalui pendidikan nonformal.',
     'disetujui'
   ),
   (

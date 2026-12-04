@@ -3,13 +3,15 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, CheckCircle2, Clock3, Search, XCircle } from 'lucide-react';
-import { formatTanggalIndonesia } from '@/lib/utils/format';
+import { formatDateForLocale, localizeValidationMessage, t } from '@/lib/i18n';
 import { registrationStatusLookupSchema } from '@/lib/validation/registration';
 import type { RegistrationStatus } from '@/lib/types';
+import type { Locale } from '@/lib/preferences';
 
 interface RegistrationStatusLookupProps {
   initialRef?: string;
   contactUrl: string | null;
+  locale: Locale;
 }
 
 interface LookupResult {
@@ -53,6 +55,7 @@ const STATUS_STYLE_MAP: Record<
 export function RegistrationStatusLookup({
   initialRef = '',
   contactUrl,
+  locale,
 }: RegistrationStatusLookupProps) {
   const [nomorReferensi, setNomorReferensi] = useState(initialRef.trim().toUpperCase());
   const [tanggalLahir, setTanggalLahir] = useState('');
@@ -86,7 +89,7 @@ export function RegistrationStatusLookup({
       for (const issue of parsed.error.issues) {
         const key = issue.path[0] as 'nomor_referensi' | 'tanggal_lahir' | undefined;
         if (key && !nextErrors[key]) {
-          nextErrors[key] = issue.message;
+          nextErrors[key] = localizeValidationMessage(locale, issue.message);
         }
       }
       setErrors(nextErrors);
@@ -129,13 +132,24 @@ export function RegistrationStatusLookup({
     } catch {
       setResult(null);
       setServerError(
-        'Koneksi terputus saat memeriksa status pendaftaran. Silakan coba beberapa saat lagi.'
+        locale === 'en'
+          ? 'Connection lost while checking your application status. Please try again shortly.'
+          : 'Koneksi terputus saat memeriksa status pendaftaran. Silakan coba beberapa saat lagi.'
       );
       setLoading(false);
     }
   };
 
   const statusVisual = result ? STATUS_STYLE_MAP[result.status] : null;
+  const statusLabel =
+    result && locale === 'en'
+      ? {
+          Baru: 'New',
+          Dihubungi: 'Contacted',
+          Terverifikasi: 'Verified',
+          Ditolak: 'Not proceeding',
+        }[result.status]
+      : statusVisual?.label;
   return (
     <div className="space-y-8">
       <form
@@ -146,11 +160,10 @@ export function RegistrationStatusLookup({
       >
         <div className="border-b border-garis pb-3">
           <h2 className="font-serif text-xl font-semibold text-tinta">
-            Verifikasi Data Pendaftar
+            {t(locale, 'statusVerifyApplicant')}
           </h2>
           <p className="mt-1 text-sm text-tinta-redup">
-            Masukkan nomor referensi dan tanggal lahir calon peserta didik sesuai data saat
-            mengisi formulir pra-pendaftaran.
+            {t(locale, 'statusEnterDetails')}
           </p>
         </div>
 
@@ -171,13 +184,13 @@ export function RegistrationStatusLookup({
               htmlFor="cek-nomor-referensi"
               className="block text-sm font-semibold text-tinta"
             >
-              Nomor Referensi
+              {t(locale, 'statusRefNumber')}
             </label>
             <input
               id="cek-nomor-referensi"
               name="nomor_referensi"
               type="text"
-              placeholder="Contoh: REG-20261202-0104"
+              placeholder={t(locale, 'statusExampleRef')}
               autoComplete="off"
               data-testid="cek-nomor-referensi"
               value={nomorReferensi}
@@ -203,7 +216,7 @@ export function RegistrationStatusLookup({
               htmlFor="cek-tanggal-lahir"
               className="block text-sm font-semibold text-tinta"
             >
-              Tanggal Lahir Calon Peserta Didik
+              {t(locale, 'statusBirthDate')}
             </label>
             <input
               id="cek-tanggal-lahir"
@@ -231,8 +244,7 @@ export function RegistrationStatusLookup({
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-garis pt-5">
           <p className="text-xs text-tinta-redup">
-            Demi privasi warga belajar, halaman ini hanya menampilkan ringkasan status dan inisial
-            nama pendaftar.
+            {t(locale, 'statusPrivacy')}
           </p>
           <button
             type="submit"
@@ -241,7 +253,7 @@ export function RegistrationStatusLookup({
             className="inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-[4px] bg-hijau px-6 py-3 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Search className="h-4 w-4 shrink-0" strokeWidth={2} />
-            {loading ? 'Memeriksa Data...' : 'Periksa Status'}
+            {loading ? t(locale, 'statusChecking') : t(locale, 'statusCheck')}
           </button>
         </div>
       </form>
@@ -254,7 +266,7 @@ export function RegistrationStatusLookup({
         >
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-garis pb-5">
             <div>
-              <p className="text-xs font-semibold text-tinta-redup">Nomor Referensi</p>
+              <p className="text-xs font-semibold text-tinta-redup">{t(locale, 'statusRefNumber')}</p>
               <p
                 data-testid="cek-result-ref"
                 className="mt-1 font-mono text-xl font-semibold tabular-nums text-tinta sm:text-2xl"
@@ -274,13 +286,13 @@ export function RegistrationStatusLookup({
               ) : (
                 <Clock3 className="h-4 w-4 shrink-0" strokeWidth={2} />
               )}
-              <span>{result.status}</span>
+              <span>{statusLabel}</span>
             </div>
           </div>
 
           <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <dt className="text-xs font-semibold text-tinta-redup">Inisial Pendaftar</dt>
+              <dt className="text-xs font-semibold text-tinta-redup">{t(locale, 'statusApplicantInitials')}</dt>
               <dd
                 data-testid="cek-result-name"
                 className="mt-1 text-base font-semibold text-tinta"
@@ -289,26 +301,26 @@ export function RegistrationStatusLookup({
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-tinta-redup">Program Pilihan</dt>
+              <dt className="text-xs font-semibold text-tinta-redup">{t(locale, 'statusSelectedProgram')}</dt>
               <dd className="mt-1 text-base font-semibold text-ungu">{result.program}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-tinta-redup">Tanggal Pengajuan</dt>
+              <dt className="text-xs font-semibold text-tinta-redup">{t(locale, 'statusSubmitted')}</dt>
               <dd className="mt-1 text-sm font-medium tabular-nums text-tinta">
-                {formatTanggalIndonesia(result.created_at)}
+                {formatDateForLocale(result.created_at, locale)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-tinta-redup">Pembaruan Status</dt>
+              <dt className="text-xs font-semibold text-tinta-redup">{t(locale, 'statusUpdated')}</dt>
               <dd className="mt-1 text-sm font-medium tabular-nums text-tinta">
-                {formatTanggalIndonesia(result.updated_at)}
+                {formatDateForLocale(result.updated_at, locale)}
               </dd>
             </div>
           </dl>
 
           <div className="mt-6 border border-garis bg-kertas-gelap p-4">
             <p className="text-xs font-semibold text-tinta-redup">
-              Keterangan Tahap ({statusVisual.label})
+              {t(locale, 'statusStage')} ({statusLabel})
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-tinta">
               {result.catatan_ringkas}
@@ -326,15 +338,15 @@ export function RegistrationStatusLookup({
                 className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
               >
                 {contactUrl.startsWith('mailto:')
-                  ? 'Hubungi Pengurus lewat Email'
-                  : 'Hubungi Pengurus via WhatsApp'}
+                  ? t(locale, 'statusContactEmail')
+                  : t(locale, 'statusContactWhatsapp')}
               </a>
             )}
             <Link
               href="/pendaftaran/informasi"
               className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-garis bg-kertas px-5 py-2.5 text-sm font-semibold text-tinta transition-colors duration-150 hover:border-tinta"
             >
-              Lihat Daftar Berkas Wajib
+              {t(locale, 'statusRequiredDocuments')}
             </Link>
           </div>
         </section>

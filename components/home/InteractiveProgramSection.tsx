@@ -4,12 +4,15 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Program } from '@/lib/types';
+import { t } from '@/lib/i18n';
+import type { Locale } from '@/lib/preferences';
 
 interface InteractiveProgramSectionProps {
   programs: Program[];
+  locale: Locale;
 }
 
-export function InteractiveProgramSection({ programs }: InteractiveProgramSectionProps) {
+export function InteractiveProgramSection({ programs, locale }: InteractiveProgramSectionProps) {
   const [activeSlug, setActiveSlug] = useState<string>('semua');
   const [expandedId, setExpandedId] = useState<string | null>(programs[0]?.id ?? null);
 
@@ -23,8 +26,8 @@ export function InteractiveProgramSection({ programs }: InteractiveProgramSectio
       {/* Kontrol filter interaktif bersegmen (tanpa pill/kapsul dekoratif) */}
       <div
         role="tablist"
-        aria-label="Filter program kesetaraan"
-        className="mt-6 flex flex-wrap items-center gap-1.5 border border-garis bg-kertas p-1.5 sm:inline-flex"
+        aria-label={t(locale, 'programFilterLabel')}
+        className="mt-6 flex flex-wrap items-center gap-1.5 rounded-2xl border border-garis bg-kertas p-2 shadow-sm sm:inline-flex"
       >
         <button
           type="button"
@@ -32,13 +35,13 @@ export function InteractiveProgramSection({ programs }: InteractiveProgramSectio
           aria-selected={activeSlug === 'semua'}
           data-testid="home-program-tab-semua"
           onClick={() => setActiveSlug('semua')}
-          className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-[4px] px-3.5 py-2 text-xs font-semibold transition-colors duration-150 ${
+          className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition-colors duration-150 ${
             activeSlug === 'semua'
               ? 'bg-hijau text-kertas'
               : 'text-tinta-redup hover:bg-kertas-gelap hover:text-tinta'
           }`}
         >
-          Semua ({programs.length})
+          {t(locale, 'programAll')} ({programs.length})
         </button>
 
         {programs.map((program) => {
@@ -54,7 +57,7 @@ export function InteractiveProgramSection({ programs }: InteractiveProgramSectio
                 setActiveSlug(program.slug);
                 setExpandedId(program.id);
               }}
-              className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-[4px] px-3.5 py-2 text-xs font-semibold transition-colors duration-150 ${
+              className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition-colors duration-150 ${
                 active
                   ? 'bg-ungu text-kertas'
                   : 'text-tinta-redup hover:bg-kertas-gelap hover:text-tinta'
@@ -66,79 +69,81 @@ export function InteractiveProgramSection({ programs }: InteractiveProgramSectio
         })}
       </div>
 
-      <div className="mt-4 border border-garis border-t-2 border-t-hijau bg-kertas px-5 sm:px-6">
-        {visiblePrograms.map((program, idx) => {
+      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        {visiblePrograms.map((program) => {
           const isExpanded = expandedId === program.id || activeSlug !== 'semua';
           const orderNum = programs.findIndex((item) => item.id === program.id);
-          const displayNum = String((orderNum >= 0 ? orderNum : idx) + 1).padStart(2, '0');
+          const displayNum = String((orderNum >= 0 ? orderNum : 0) + 1).padStart(2, '0');
 
           return (
             <article
               key={program.id}
-              className="border-b border-garis py-6 last:border-b-0"
+              className="flex h-full flex-col rounded-3xl border border-garis bg-kertas p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg sm:p-6"
             >
-              <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-12 sm:gap-6">
-                <div className="font-serif text-2xl font-semibold tabular-nums text-hijau sm:col-span-2">
+              <div className="flex items-start justify-between gap-4">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-hijau/10 font-serif text-xl font-semibold tabular-nums text-hijau">
                   {displayNum}
-                </div>
-
-                <div className="sm:col-span-7">
-                  <h3 className="font-serif text-xl font-semibold text-tinta">{program.nama}</h3>
-                  <p className="mt-1 text-xs font-semibold text-ungu">
-                    {program.jenjang} · Akreditasi {program.akreditasi} · {program.kurikulum}
-                  </p>
-                  <p className="mt-2 max-w-[68ch] text-sm text-tinta">{program.deskripsi}</p>
-
-                  {isExpanded && (
-                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-garis pt-4 text-xs text-tinta-redup sm:grid-cols-3">
-                      <div>
-                        <p className="font-semibold text-tinta">Kesetaraan Ijazah</p>
-                        <p className="mt-0.5">{program.jenjang}</p>
-                      </div>
-                      <div>
-                        <p className="font-semibold text-tinta">Status Akreditasi</p>
-                        <p className="mt-0.5">Terakreditasi {program.akreditasi}</p>
-                      </div>
-                      <div>
-                        <p className="font-semibold text-tinta">Acuan Pembelajaran</p>
-                        <p className="mt-0.5">{program.kurikulum}</p>
-                      </div>
-                    </div>
+                </span>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() =>
+                    setExpandedId((prev) => (prev === program.id ? null : program.id))
+                  }
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-garis px-3 py-1.5 text-xs font-semibold text-tinta-redup transition-colors duration-150 hover:bg-kertas-gelap hover:text-tinta"
+                >
+                  <span>
+                    {t(locale, isExpanded ? 'programCloseSummary' : 'programViewSummary')}
+                  </span>
+                  {isExpanded ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
                   )}
-                </div>
+                </button>
+              </div>
 
-                <div className="flex flex-wrap items-center gap-3 sm:col-span-3 sm:flex-col sm:items-end">
-                  <button
-                    type="button"
-                    aria-expanded={isExpanded}
-                    onClick={() =>
-                      setExpandedId((prev) => (prev === program.id ? null : program.id))
-                    }
-                    className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-[4px] border border-garis px-3 py-1.5 text-xs font-semibold text-tinta transition-colors duration-150 hover:bg-kertas-gelap"
-                  >
-                    <span>{isExpanded ? 'Tutup Ringkasan' : 'Lihat Ringkasan'}</span>
-                    {isExpanded ? (
-                      <ChevronUp className="h-3.5 w-3.5" />
-                    ) : (
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    )}
-                  </button>
+              <div className="mt-5">
+                <h3 className="font-serif text-2xl font-semibold text-tinta">{program.nama}</h3>
+                <p className="mt-2 text-xs font-semibold text-ungu">
+                  {program.jenjang} · Akreditasi {program.akreditasi} · {program.kurikulum}
+                </p>
+                <p className="mt-4 text-sm leading-7 text-tinta-redup">{program.deskripsi}</p>
 
-                  <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-                    <Link
-                      href={`/program/${program.slug}`}
-                      className="inline-flex min-h-[40px] items-center whitespace-nowrap text-sm font-semibold text-hijau underline underline-offset-4 hover:text-ungu"
-                    >
-                      Detail program
-                    </Link>
-                    <Link
-                      href={`/daftar?program=${encodeURIComponent(program.nama)}`}
-                      className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-[4px] bg-hijau px-3 py-1.5 text-xs font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
-                    >
-                      Daftar
-                    </Link>
+                {isExpanded && (
+                  <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-garis bg-kertas-gelap p-4 text-xs text-tinta-redup sm:grid-cols-3">
+                    <div>
+                      <p className="font-semibold text-tinta">{t(locale, 'programCertificateEquivalency')}</p>
+                      <p className="mt-1">{program.jenjang}</p>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-tinta">{t(locale, 'programAccreditationStatus')}</p>
+                      <p className="mt-1">
+                        {locale === 'en' ? 'Accredited' : 'Terakreditasi'} {program.akreditasi}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-tinta">{t(locale, 'programLearningReference')}</p>
+                      <p className="mt-1">{program.kurikulum}</p>
+                    </div>
                   </div>
-                </div>
+                )}
+              </div>
+
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+                <Link
+                  href={`/program/${program.slug}`}
+                  className="inline-flex min-h-[42px] items-center gap-2 text-sm font-semibold text-hijau underline underline-offset-4 hover:text-ungu"
+                >
+                  {t(locale, 'programDetail')}
+                  <span aria-hidden="true">→</span>
+                </Link>
+                <Link
+                  href={`/daftar?program=${encodeURIComponent(program.nama)}`}
+                  className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl bg-hijau px-4 py-2 text-sm font-semibold text-kertas shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-hijau-gelap hover:shadow-md"
+                >
+                  {t(locale, 'programApply')}
+                </Link>
               </div>
             </article>
           );

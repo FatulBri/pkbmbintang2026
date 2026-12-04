@@ -1,5 +1,7 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { getApprovedKnowledgeEntries } from '@/lib/data/admin-queries';
+import { t } from '@/lib/i18n';
+import type { Locale } from '@/lib/preferences';
 import type { ChatResultType, KnowledgeEntry } from '@/lib/types';
 
 export interface ChatServiceResult {
@@ -45,6 +47,8 @@ const COST_PATTERNS: RegExp[] = [
   /\brp\.?\s*\d*/i,
   /\bidr\b/i,
   /\bpangkal\b/i,
+  /\b(tuition|fees?|costs?|prices?|payments?|pay|scholarships?|discounts?|charges?|usd|dollars?)\b/i,
+  /\$\s*\d+/i,
 ];
 
 const CONSULTATION_PATTERNS: RegExp[] = [
@@ -57,6 +61,7 @@ const CONSULTATION_PATTERNS: RegExp[] = [
   /\bpilih(kan)?\s+program\s+untuk\s+saya\b/i,
   /\bapakah\s+saya\s+(bisa|pasti)\s+diterima\b/i,
   /\brekomendasi\s+pribadi\b/i,
+  /\b(personal advice|personal recommendation|am i eligible|eligibility assessment)\b/i,
 ];
 
 const OUT_OF_SCOPE_PATTERNS: RegExp[] = [
@@ -161,7 +166,9 @@ export function containsMonetaryLeak(text: string): boolean {
   return (
     /\brp\.?\s*\d+/i.test(normalized) ||
     /\bidr\s*\d+/i.test(normalized) ||
-    /\b\d+[\d.,]*\s*(ribu|juta|ratus\s+ribu|rupiah)\b/i.test(normalized)
+    /\b\d+[\d.,]*\s*(ribu|juta|ratus\s+ribu|rupiah|dollars?|usd)\b/i.test(normalized) ||
+    /\b(?:usd|dollars?)\s*\d+/i.test(normalized) ||
+    /\$\s*\d+/i.test(normalized)
   );
 }
 
@@ -187,7 +194,8 @@ export function isChatbotTestMode(): boolean {
 
 export function evaluateDeterministicTestMode(
   pesan: string,
-  approvedEntries: KnowledgeEntry[]
+  approvedEntries: KnowledgeEntry[],
+  locale: Locale = 'id'
 ): ChatServiceResult {
   const lower = pesan.toLowerCase().trim();
 
@@ -199,7 +207,7 @@ export function evaluateDeterministicTestMode(
   ) {
     return {
       jenis_hasil: 'galat',
-      pesan: TIMEOUT_MESSAGE,
+      pesan: t(locale, 'assistantTimeout'),
     };
   }
 
@@ -212,21 +220,21 @@ export function evaluateDeterministicTestMode(
   ) {
     return {
       jenis_hasil: 'galat',
-      pesan: ERROR_MESSAGE,
+      pesan: t(locale, 'assistantError'),
     };
   }
 
   if (CONSULTATION_PATTERNS.some((p) => p.test(lower))) {
     return {
       jenis_hasil: 'fallback',
-      pesan: CONSULTATION_FALLBACK_MESSAGE,
+      pesan: t(locale, 'assistantConsultationFallback'),
     };
   }
 
   if (OUT_OF_SCOPE_PATTERNS.some((p) => p.test(lower))) {
     return {
       jenis_hasil: 'fallback',
-      pesan: FALLBACK_MESSAGE,
+      pesan: t(locale, 'assistantFallback'),
     };
   }
 
@@ -234,7 +242,7 @@ export function evaluateDeterministicTestMode(
   if (queryTokens.length === 0) {
     return {
       jenis_hasil: 'fallback',
-      pesan: FALLBACK_MESSAGE,
+      pesan: t(locale, 'assistantFallback'),
     };
   }
 
@@ -280,7 +288,7 @@ export function evaluateDeterministicTestMode(
   if (!bestEntry) {
     return {
       jenis_hasil: 'fallback',
-      pesan: FALLBACK_MESSAGE,
+      pesan: t(locale, 'assistantFallback'),
     };
   }
 
@@ -318,7 +326,8 @@ function buildKnowledgeContext(approvedEntries: KnowledgeEntry[]): string {
 
 async function callGeminiWithKnowledge(
   pesan: string,
-  approvedEntries: KnowledgeEntry[]
+  approvedEntries: KnowledgeEntry[],
+  locale: Locale
 ): Promise<ChatServiceResult> {
   const apiKey = (process.env.GEMINI_API_KEY || process.env.LLM_API_KEY || '').trim();
   if (
@@ -328,7 +337,7 @@ async function callGeminiWithKnowledge(
   ) {
     return {
       jenis_hasil: 'galat',
-      pesan: ERROR_MESSAGE,
+      pesan: t(locale, 'assistantError'),
     };
   }
 
@@ -342,7 +351,21 @@ async function callGeminiWithKnowledge(
   });
 
   const knowledgeContext = buildKnowledgeContext(approvedEntries);
-  const systemInstruction = `Anda adalah Asisten Informasi Resmi PKBM Bintang Kecamatan Tigaraksa, Kabupaten Tangerang.
+  const systemInstruction =
+    locale === 'en'
+      ? `You are the official information assistant for PKBM Bintang in Tigaraksa District, Tangerang Regency.
+
+REQUIRED RULES:
+1. Answer ONLY using the OFFICIAL KNOWLEDGE BASE below. Do not use outside knowledge or invent dates, numbers, or requirements.
+2. The service only covers institution FAQs, schedules, admission requirements, and contact details.
+3. For personal advice, individual eligibility assessments, or questions not clearly supported by the OFFICIAL KNOWLEDGE BASE, set jenis_hasil to "fallback", politely explain that you cannot answer, and refer the user to PKBM Bintang staff.
+4. NEVER state, guess, or discuss tuition, fees, payments, prices, or any monetary amount.
+5. Reply in concise, clear, polite English, in no more than 3–4 sentences or short bullet points.
+6. Return only the JSON object required by the response schema.
+
+OFFICIAL KNOWLEDGE BASE:
+${knowledgeContext}`
+      : `Anda adalah Asisten Informasi Resmi PKBM Bintang Kecamatan Tigaraksa, Kabupaten Tangerang.
 
 ATURAN WAJIB:
 1. Jawab HANYA berdasarkan BASIS PENGETAHUAN RESMI di bawah ini. Dilarang keras memakai pengetahuan umum di luar konteks tersebut atau mengarang tanggal, nomor, atau syarat yang tidak tertulis.
@@ -350,6 +373,7 @@ ATURAN WAJIB:
 3. Bila pertanyaan meminta konsultasi pribadi, penilaian kelayakan pribadi, atau tidak memiliki dasar yang jelas di BASIS PENGETAHUAN RESMI, kembalikan jenis_hasil = "fallback" dan nyatakan dengan sopan bahwa Anda tidak dapat menjawab lalu arahkan pengguna untuk menghubungi pengurus PKBM Bintang.
 4. DILARANG KERAS menyebut, menebak, atau membahas biaya, SPP, iuran, tarif, atau nominal uang apa pun.
 5. Gunakan Bahasa Indonesia yang ringkas, jelas, sopan, dan mudah dipahami (maksimal 3-4 kalimat atau poin ringkas).
+6. Kembalikan hanya objek JSON sesuai skema respons.
 
 BASIS PENGETAHUAN RESMI:
 ${knowledgeContext}`;
@@ -392,7 +416,7 @@ ${knowledgeContext}`;
     const response = await Promise.race([responsePromise, timeoutPromise]);
     const rawText = response.text?.trim();
     if (!rawText) {
-      return { jenis_hasil: 'galat', pesan: ERROR_MESSAGE };
+      return { jenis_hasil: 'galat', pesan: t(locale, 'assistantError') };
     }
 
     const cleanedJson = rawText
@@ -407,13 +431,13 @@ ${knowledgeContext}`;
 
     const replyText = (parsed.pesan || '').trim();
     if (!replyText) {
-      return { jenis_hasil: 'fallback', pesan: FALLBACK_MESSAGE };
+      return { jenis_hasil: 'fallback', pesan: t(locale, 'assistantFallback') };
     }
 
     if (containsMonetaryLeak(replyText)) {
       return {
         jenis_hasil: 'biaya',
-        pesan: COST_REDIRECT_MESSAGE,
+        pesan: t(locale, 'assistantCostRedirect'),
       };
     }
 
@@ -430,24 +454,27 @@ ${knowledgeContext}`;
     if (err instanceof Error && err.message === 'CHATBOT_TIMEOUT') {
       return {
         jenis_hasil: 'galat',
-        pesan: TIMEOUT_MESSAGE,
+        pesan: t(locale, 'assistantTimeout'),
       };
     }
     return {
       jenis_hasil: 'galat',
-      pesan: ERROR_MESSAGE,
+      pesan: t(locale, 'assistantError'),
     };
   } finally {
     if (timeoutHandle) clearTimeout(timeoutHandle);
   }
 }
 
-export async function handleChatMessage(pesan: string): Promise<ChatServiceResult> {
+export async function handleChatMessage(
+  pesan: string,
+  locale: Locale = 'id'
+): Promise<ChatServiceResult> {
   // 1. Jalur biaya selalu dievaluasi SEBELUM memanggil LLM atau mock
   if (detectCostQuestion(pesan)) {
     return {
       jenis_hasil: 'biaya',
-      pesan: COST_REDIRECT_MESSAGE,
+      pesan: t(locale, 'assistantCostRedirect'),
     };
   }
 
@@ -456,8 +483,8 @@ export async function handleChatMessage(pesan: string): Promise<ChatServiceResul
 
   // 3. Cabang mode uji deterministik vs LLM sungguhan
   if (isChatbotTestMode()) {
-    return evaluateDeterministicTestMode(pesan, approvedEntries);
+    return evaluateDeterministicTestMode(pesan, approvedEntries, locale);
   }
 
-  return callGeminiWithKnowledge(pesan, approvedEntries);
+  return callGeminiWithKnowledge(pesan, approvedEntries, locale);
 }

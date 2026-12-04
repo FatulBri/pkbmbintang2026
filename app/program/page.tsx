@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { getPrograms } from '@/lib/data/public-queries';
+import { getUserPreferences } from '@/lib/i18n-server';
+import { t } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,19 +14,18 @@ export const metadata: Metadata = {
 };
 
 export default async function ProgramListPage() {
-  const programs = await getPrograms();
+  const [programs, { locale }] = await Promise.all([getPrograms(), getUserPreferences()]);
 
   return (
     <PublicShell>
       <section className="border-b border-garis bg-kertas py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <p className="text-sm font-semibold text-ungu">Program Pendidikan</p>
+          <p className="text-sm font-semibold text-ungu">{t(locale, 'programLabel')}</p>
           <h1 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
             Program Kesetaraan PKBM Bintang
           </h1>
           <p className="mt-4 max-w-[68ch] text-tinta-redup">
-            Seluruh program mengacu pada Kurikulum Merdeka dengan peringkat akreditasi B di bawah
-            naungan Yayasan Bina Insan Ma'rif Tigaraksa.
+            {t(locale, 'programIntro')}
           </p>
         </div>
       </section>
@@ -44,7 +45,7 @@ export default async function ProgramListPage() {
                 <div className="sm:col-span-7">
                   <h2 className="font-serif text-2xl font-semibold text-tinta">{program.nama}</h2>
                   <p className="mt-1 text-xs font-semibold text-ungu">
-                    {program.jenjang} · Akreditasi {program.akreditasi} · {program.kurikulum}
+                    {program.jenjang} · {t(locale, 'profileAccreditation')} {program.akreditasi} · {program.kurikulum}
                   </p>
                   <p className="mt-3 max-w-[68ch] text-tinta">{program.deskripsi}</p>
                 </div>
@@ -54,13 +55,13 @@ export default async function ProgramListPage() {
                     data-testid={`program-detail-link-${program.slug}`}
                     className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-ungu px-4 py-2 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
                   >
-                    Buka detail program
+                    {t(locale, 'programDetails')}
                   </Link>
                   <Link
                     href={`/daftar?program=${encodeURIComponent(program.nama)}`}
                     className="inline-flex min-h-[44px] items-center text-sm font-semibold text-hijau underline underline-offset-4 hover:text-ungu"
                   >
-                    Daftar {program.nama}
+                    {t(locale, 'programApply')} {program.nama}
                   </Link>
                 </div>
               </article>

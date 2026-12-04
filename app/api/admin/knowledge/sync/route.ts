@@ -6,7 +6,7 @@ export async function POST() {
   const auth = await requireStaff(['admin']);
   if (!auth.ok) return auth.response;
 
-  const result = await syncSiteContentToKnowledge(['info_pendaftaran', 'kontak']);
+  const result = await syncSiteContentToKnowledge(['profil', 'info_pendaftaran', 'kontak']);
   if (!result.ok) {
     return NextResponse.json(
       { ok: false, message: 'Gagal menyinkronkan konten situs ke basis pengetahuan.' },
@@ -18,6 +18,6 @@ export async function POST() {
     ok: true,
     updatedCount: result.updatedCount,
     items: result.entries,
-    message: `${result.updatedCount} entri pengetahuan resmi berhasil disinkronkan dari Info Pendaftaran dan Kontak.`,
+    message: `${result.updatedCount} entri pengetahuan resmi berhasil disinkronkan dari Profil, Info Pendaftaran, dan Kontak.`,
   });
 }

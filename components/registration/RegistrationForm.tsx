@@ -9,10 +9,13 @@ import {
   type RegistrationFieldName,
 } from '@/lib/validation/registration';
 import type { RegistrationFormValues } from '@/lib/types';
+import { localizeValidationMessage, t } from '@/lib/i18n';
+import type { Locale } from '@/lib/preferences';
 
 interface RegistrationFormProps {
   programOptions?: string[];
   initialProgram?: string;
+  locale: Locale;
 }
 
 type FieldErrors = Partial<Record<RegistrationFieldName, string>>;
@@ -20,6 +23,7 @@ type FieldErrors = Partial<Record<RegistrationFieldName, string>>;
 export function RegistrationForm({
   programOptions = DEFAULT_PROGRAM_OPTIONS,
   initialProgram,
+  locale,
 }: RegistrationFormProps) {
   const router = useRouter();
   const options = programOptions.length > 0 ? programOptions : DEFAULT_PROGRAM_OPTIONS;
@@ -63,7 +67,7 @@ export function RegistrationForm({
       for (const issue of parsed.error.issues) {
         const key = issue.path[0] as RegistrationFieldName | undefined;
         if (key && !nextErrors[key]) {
-          nextErrors[key] = issue.message;
+          nextErrors[key] = localizeValidationMessage(locale, issue.message);
         }
       }
       setErrors(nextErrors);
@@ -93,7 +97,10 @@ export function RegistrationForm({
           setErrors(data.fieldErrors);
         }
         setServerError(
-          data.message || 'Gagal mengirim formulir pendaftaran. Silakan periksa kembali data Anda.'
+          localizeValidationMessage(
+            locale,
+            data.message || 'Gagal mengirim formulir pendaftaran. Silakan periksa kembali data Anda.'
+          )
         );
         setSubmitting(false);
         return;
@@ -106,7 +113,7 @@ export function RegistrationForm({
       router.push(`/daftar/konfirmasi?${params.toString()}`);
     } catch {
       setServerError(
-        'Koneksi terputus saat mengirim formulir. Periksa jaringan Anda lalu coba kirim ulang.'
+        t(locale, 'formConnectionError')
       );
       setSubmitting(false);
     }
@@ -133,12 +140,12 @@ export function RegistrationForm({
       {/* Bagian 1 */}
       <fieldset className="space-y-5">
         <legend className="w-full border-b border-garis pb-2 font-serif text-xl font-semibold text-tinta">
-          1. Data Calon Peserta Didik
+          {t(locale, 'formApplicantSection')}
         </legend>
 
         <div>
           <label htmlFor="nama_calon" className="block text-sm font-semibold text-tinta">
-            Nama lengkap calon peserta didik
+            {t(locale, 'formApplicantName')}
           </label>
           <input
             id="nama_calon"
@@ -172,7 +179,7 @@ export function RegistrationForm({
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="tanggal_lahir" className="block text-sm font-semibold text-tinta">
-              Tanggal lahir
+              {t(locale, 'formBirthDate')}
             </label>
             <input
               id="tanggal_lahir"
@@ -204,7 +211,7 @@ export function RegistrationForm({
 
           <div>
             <label htmlFor="program" className="block text-sm font-semibold text-tinta">
-              Program yang diminati
+              {t(locale, 'formProgram')}
             </label>
             <div className="relative mt-2">
               <select
@@ -250,13 +257,13 @@ export function RegistrationForm({
       {/* Bagian 2 */}
       <fieldset className="space-y-5">
         <legend className="w-full border-b border-garis pb-2 font-serif text-xl font-semibold text-tinta">
-          2. Data Orang Tua / Wali &amp; Kontak
+          {t(locale, 'formGuardianSection')}
         </legend>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="nama_wali" className="block text-sm font-semibold text-tinta">
-              Nama orang tua atau wali
+              {t(locale, 'formGuardianName')}
             </label>
             <input
               id="nama_wali"
@@ -288,7 +295,7 @@ export function RegistrationForm({
 
           <div>
             <label htmlFor="no_whatsapp" className="block text-sm font-semibold text-tinta">
-              Nomor WhatsApp aktif
+              {t(locale, 'formWhatsapp')}
             </label>
             <input
               id="no_whatsapp"
@@ -309,7 +316,7 @@ export function RegistrationForm({
               }`}
             />
             <p id="hint-no_whatsapp" className="mt-1.5 text-xs text-tinta-redup">
-              Awali dengan 08 atau +62, misalnya 081234567890.
+              {t(locale, 'formPhoneHint')}
             </p>
             {errors.no_whatsapp && (
               <p
@@ -326,7 +333,7 @@ export function RegistrationForm({
 
         <div>
           <label htmlFor="alamat" className="block text-sm font-semibold text-tinta">
-            Alamat singkat tempat tinggal
+            {t(locale, 'formAddress')}
           </label>
           <textarea
             id="alamat"
@@ -359,7 +366,7 @@ export function RegistrationForm({
 
       {/* Bagian 3: Persetujuan */}
       <fieldset className="border-t border-garis pt-6">
-        <legend className="sr-only">Persetujuan penggunaan data</legend>
+        <legend className="sr-only">{t(locale, 'formConsentLegend')}</legend>
         <label className="flex cursor-pointer items-start gap-3">
           <input
             id="persetujuan_data"
@@ -376,8 +383,7 @@ export function RegistrationForm({
             className="mt-1 h-5 w-5 shrink-0 rounded-[4px] border border-tinta accent-hijau"
           />
           <span className="text-sm text-tinta">
-            Saya menyatakan data di atas benar dan menyetujui penggunaannya oleh pengurus PKBM
-            Bintang Kabupaten Tangerang untuk keperluan administrasi pra-pendaftaran.
+            {t(locale, 'formConsent')}
           </span>
         </label>
         {errors.persetujuan_data && (
@@ -399,10 +405,10 @@ export function RegistrationForm({
           data-testid="form-reg-submit"
           className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] bg-hijau px-7 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap disabled:cursor-not-allowed disabled:bg-tinta-redup"
         >
-          {submitting ? 'Mengirim pendaftaran...' : 'Kirim Pra-Pendaftaran'}
+          {submitting ? t(locale, 'formSending') : t(locale, 'formSubmit')}
         </button>
         <p className="text-xs text-tinta-redup">
-          Tanpa biaya formulir dan tanpa unggah dokumen di tahap ini.
+          {t(locale, 'formNoFee')}
         </p>
       </div>
     </form>

@@ -340,7 +340,7 @@ export function StyleguideClient() {
             <div className="lg:col-span-4">
               <p className="text-sm font-semibold text-ungu">02 · Tipografi</p>
               <h2 className="mt-2 font-serif text-2xl font-semibold sm:text-3xl">
-                Fraunces &amp; Public Sans
+                Lora &amp; Manrope
               </h2>
               <p className="mt-3 text-sm text-tinta-redup">
                 Ukuran teks isi 17px di ponsel dan 18px di laptop, jarak baris 1.65, lebar kolom
@@ -351,7 +351,7 @@ export function StyleguideClient() {
             <div className="divide-y divide-garis border-y border-garis lg:col-span-8">
               <div className="py-6">
                 <p className="text-xs font-medium text-tinta-redup">
-                  Judul Utama (H1 · Fraunces 600 · line-height 1.15)
+                  Judul Utama (H1 · Lora 600 · line-height 1.15)
                 </p>
                 <h1 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
                   Belajar Paket A, B, dan C IPS di Tigaraksa.
@@ -360,7 +360,7 @@ export function StyleguideClient() {
 
               <div className="py-6">
                 <p className="text-xs font-medium text-tinta-redup">
-                  Judul Bagian (H2 · Fraunces 600)
+                  Judul Bagian (H2 · Lora 600)
                 </p>
                 <h2 className="mt-2 font-serif text-2xl font-semibold">
                   Informasi Pendaftaran Satu Pintu PKBM Bintang
@@ -369,7 +369,7 @@ export function StyleguideClient() {
 
               <div className="py-6">
                 <p className="text-xs font-medium text-tinta-redup">
-                  Paragraf Isi (Public Sans 400 · maksimal 68 karakter per baris)
+                  Paragraf Isi (Manrope 400 · maksimal 68 karakter per baris)
                 </p>
                 <p className="mt-2 max-w-[68ch] text-tinta">
                   Daftar dari rumah melalui formulir resmi, lalu pengurus kami menghubungi Anda
@@ -845,7 +845,7 @@ export function StyleguideClient() {
                 Fungsional, Padat, dan Jelas
               </h2>
               <p className="mt-3 text-sm text-tinta-redup">
-                Ringkasan angka memakai Fraunces dengan aksen garis atas terstruktur. Status
+                Ringkasan angka memakai Lora dengan aksen garis atas terstruktur. Status
                 pendaftar tampil sebagai teks jelas dengan penanda warna logo (emas, ungu, hijau,
                 merah).
               </p>

@@ -117,7 +117,7 @@ export async function PATCH(req: NextRequest) {
     }
   }
 
-  if (kunci === 'info_pendaftaran' || kunci === 'kontak') {
+  if (kunci === 'profil' || kunci === 'info_pendaftaran' || kunci === 'kontak') {
     await syncSiteContentToKnowledge([kunci]);
   }
 

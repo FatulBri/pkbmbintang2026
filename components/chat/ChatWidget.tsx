@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import type { ChatResultType } from '@/lib/types';
 import { CHAT_MAX_MESSAGE_LENGTH } from '@/lib/validation/chat';
+import { t } from '@/lib/i18n';
+import type { Locale } from '@/lib/preferences';
 
 interface ChatMessageItem {
   id: string;
@@ -22,46 +24,51 @@ interface ChatMessageItem {
 interface ChatWidgetProps {
   whatsappDigits: string;
   contactEmail: string;
+  locale: Locale;
 }
 
 function buildEscalationHref(
   whatsappDigits: string,
   contactEmail: string,
+  locale: Locale,
   question?: string
 ): string | null {
   const digits = whatsappDigits.replace(/\D/g, '');
   const summary = (question || '').trim().slice(0, 160);
-  const prefill = summary
-    ? `Halo pengurus PKBM Bintang, saya ingin menanyakan hal berikut: "${summary}"`
-    : 'Halo pengurus PKBM Bintang, saya ingin menanyakan informasi resmi lembaga.';
+  const prefill =
+    locale === 'en'
+      ? summary
+        ? `Hello PKBM Bintang staff, I have a question: "${summary}"`
+        : 'Hello PKBM Bintang staff, I would like to ask about official information.'
+      : summary
+        ? `Halo pengurus PKBM Bintang, saya ingin menanyakan hal berikut: "${summary}"`
+        : 'Halo pengurus PKBM Bintang, saya ingin menanyakan informasi resmi lembaga.';
   if (digits) return `https://wa.me/${digits}?text=${encodeURIComponent(prefill)}`;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return null;
-  return `mailto:${contactEmail}?subject=${encodeURIComponent('Informasi PKBM Bintang')}&body=${encodeURIComponent(prefill)}`;
+  const subject = locale === 'en' ? 'PKBM Bintang information' : 'Informasi PKBM Bintang';
+  return `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(prefill)}`;
 }
 
 function shouldShowEscalation(jenis?: ChatResultType): boolean {
   return jenis === 'fallback' || jenis === 'biaya' || jenis === 'galat';
 }
 
-const RESULT_META: Record<
-  Exclude<ChatResultType, 'terjawab'>,
-  { label: string; textClass: string }
-> = {
+const RESULT_META: Record<Exclude<ChatResultType, 'terjawab'>, { key: 'chatCostLabel' | 'chatFallbackLabel' | 'chatErrorLabel'; textClass: string }> = {
   biaya: {
-    label: 'Informasi Biaya Diarahkan ke Pengurus',
+    key: 'chatCostLabel',
     textClass: 'text-ungu',
   },
   fallback: {
-    label: 'Di Luar Cakupan Asisten',
+    key: 'chatFallbackLabel',
     textClass: 'text-ungu',
   },
   galat: {
-    label: 'Layanan Asisten Sedang Terganggu',
+    key: 'chatErrorLabel',
     textClass: 'text-merah',
   },
 };
 
-export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
+export function ChatWidget({ whatsappDigits, contactEmail, locale }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -70,7 +77,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
     {
       id: 'welcome-bot',
       role: 'bot',
-      text: 'Halo! Saya Asisten Informasi PKBM Bintang. Silakan tanyakan seputar program kesetaraan, jadwal, syarat pendaftaran, atau kontak lembaga.',
+      text: t(locale, 'chatWelcome'),
     },
   ]);
 
@@ -98,13 +105,15 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
 
     const trimmed = inputValue.trim();
     if (!trimmed) {
-      setValidationError('Pertanyaan tidak boleh kosong.');
+      setValidationError(t(locale, 'chatEmpty'));
       return;
     }
 
     if (trimmed.length > CHAT_MAX_MESSAGE_LENGTH) {
       setValidationError(
-        `Pertanyaan terlalu panjang (${trimmed.length}/${CHAT_MAX_MESSAGE_LENGTH} karakter). Maksimal ${CHAT_MAX_MESSAGE_LENGTH} karakter.`
+        t(locale, 'chatTooLong')
+          .replace('{length}', String(trimmed.length))
+          .replaceAll('{max}', String(CHAT_MAX_MESSAGE_LENGTH))
       );
       return;
     }
@@ -123,7 +132,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pesan: trimmed }),
+        body: JSON.stringify({ pesan: trimmed, locale }),
       });
 
       let body: { jenis_hasil?: ChatResultType; pesan?: string } | null = null;
@@ -142,7 +151,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
       const replyText =
         body?.pesan && body.pesan.trim().length > 0
           ? body.pesan.trim()
-            : 'Maaf, terjadi gangguan saat memproses pertanyaan Anda. Silakan hubungi pengurus PKBM Bintang melalui email atau Instagram.';
+            : t(locale, 'chatError');
 
       setMessages((prev) => [
         ...prev,
@@ -160,7 +169,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
         {
           id: `bot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           role: 'bot',
-          text: 'Maaf, koneksi ke layanan asisten sedang terganggu. Situs tetap dapat digunakan seperti biasa atau hubungi pengurus PKBM Bintang.',
+          text: t(locale, 'chatConnectionError'),
           jenis_hasil: 'galat',
           relatedQuestion: trimmed,
         },
@@ -187,7 +196,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
       {open && (
         <section
           role="dialog"
-          aria-label="Asisten Informasi PKBM Bintang"
+          aria-label={t(locale, 'chatTitle')}
           data-testid="chat-panel"
           className="fixed bottom-20 left-4 right-4 z-50 flex max-h-[min(74vh,520px)] flex-col border border-tinta border-t-2 border-t-hijau bg-kertas sm:left-auto sm:right-4 sm:w-[390px]"
         >
@@ -195,16 +204,16 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
           <div className="flex items-center justify-between gap-3 border-b border-garis bg-hijau px-4 py-3 text-kertas">
             <div className="min-w-0">
               <p className="truncate font-serif text-base font-semibold">
-                Asisten Informasi PKBM Bintang
+                {t(locale, 'chatTitle')}
               </p>
               <p className="truncate text-xs text-kertas/85">
-                FAQ, jadwal, syarat pendaftaran, dan kontak
+                {t(locale, 'chatTopics')}
               </p>
             </div>
             <button
               type="button"
               data-testid="chat-close"
-              aria-label="Tutup panel asisten"
+              aria-label={t(locale, 'chatClosePanel')}
               onClick={() => setOpen(false)}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-kertas/35 text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
             >
@@ -217,7 +226,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
             data-testid="chat-disclaimer"
             className="border-b border-garis bg-kertas-gelap px-4 py-2 text-xs leading-snug text-tinta-redup"
           >
-            Jawaban otomatis dapat keliru, untuk kepastian hubungi pengurus.
+            {t(locale, 'chatDisclaimer')}
           </div>
 
           {/* Daftar Pesan */}
@@ -246,7 +255,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
                   : null;
               const showEscalate = shouldShowEscalation(msg.jenis_hasil);
               const escalationHref = showEscalate
-                ? buildEscalationHref(whatsappDigits, contactEmail, msg.relatedQuestion)
+                ? buildEscalationHref(whatsappDigits, contactEmail, locale, msg.relatedQuestion)
                 : null;
 
               return (
@@ -258,7 +267,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
                   >
                     {meta && (
                       <p className={`mb-1.5 text-xs font-semibold ${meta.textClass}`}>
-                        {meta.label}
+                        {t(locale, meta.key)}
                       </p>
                     )}
 
@@ -277,7 +286,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
                           data-testid="chat-escalate-wa"
                           className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-[4px] border border-ungu bg-kertas px-3 py-1.5 text-xs font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
                         >
-                          <span>Hubungi pengurus</span>
+                          <span>{t(locale, 'chatContactManager')}</span>
                           <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                         </a>
                       </div>
@@ -293,7 +302,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
                   data-testid="chat-typing"
                   className="rounded-[4px] border border-garis bg-white px-3.5 py-2 text-xs font-medium text-tinta-redup"
                 >
-                  Asisten sedang mengetik...
+                  {t(locale, 'chatTyping')}
                 </div>
               </div>
             )}
@@ -315,7 +324,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
             <div className="flex items-end gap-2">
               <div className="min-w-0 flex-1">
                 <label htmlFor="chat-widget-input" className="sr-only">
-                  Tulis pertanyaan untuk asisten informasi
+                  {t(locale, 'chatInputLabel')}
                 </label>
                 <textarea
                   id="chat-widget-input"
@@ -328,7 +337,7 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
                     if (validationError) setValidationError(null);
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder="Tulis pertanyaan Anda..."
+                  placeholder={t(locale, 'chatPlaceholder')}
                   className="block w-full resize-none rounded-[4px] border border-garis bg-white px-3 py-2 text-sm text-tinta placeholder:text-tinta-redup focus:border-hijau focus:outline-none"
                 />
               </div>
@@ -337,16 +346,16 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
                 type="submit"
                 data-testid="chat-submit"
                 disabled={sending}
-                aria-label="Kirim pertanyaan"
+                aria-label={t(locale, 'chatSendQuestion')}
                 className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] bg-hijau px-3.5 py-2 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap disabled:opacity-60"
               >
                 <Send className="h-4 w-4 shrink-0" />
-                <span>Kirim</span>
+                <span>{t(locale, 'chatSend')}</span>
               </button>
             </div>
 
             <div className="mt-1.5 flex items-center justify-between text-[11px] text-tinta-redup">
-              <span>Tekan Enter untuk mengirim</span>
+              <span>{t(locale, 'chatEnterToSend')}</span>
               <span
                 className={`tabular-nums ${
                   inputValue.trim().length > CHAT_MAX_MESSAGE_LENGTH
@@ -366,19 +375,19 @@ export function ChatWidget({ whatsappDigits, contactEmail }: ChatWidgetProps) {
         type="button"
         data-testid="chat-toggle"
         aria-expanded={open}
-        aria-label={open ? 'Tutup asisten informasi' : 'Buka asisten informasi PKBM Bintang'}
+        aria-label={t(locale, open ? 'chatCloseAssistant' : 'chatOpenAssistant')}
         onClick={() => setOpen((prev) => !prev)}
         className="fixed bottom-4 right-4 z-40 inline-flex h-11 min-h-[44px] items-center gap-2 whitespace-nowrap rounded-[4px] border border-hijau-gelap bg-hijau px-4 py-2 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
       >
         {open ? (
           <>
             <X className="h-4 w-4 shrink-0" />
-            <span>Tutup Asisten</span>
+            <span>{t(locale, 'chatCloseButton')}</span>
           </>
         ) : (
           <>
             <MessageSquare className="h-4 w-4 shrink-0" />
-            <span>Tanya Asisten</span>
+            <span>{t(locale, 'chatOpenButton')}</span>
           </>
         )}
       </button>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import type { ChatLogEntry, ChatResultType } from '@/lib/types';
 
 const RESULT_LABELS: Record<ChatResultType, { label: string; dotClass: string }> = {
@@ -32,6 +32,7 @@ export function ChatLogsViewer({ initialLogs }: ChatLogsViewerProps) {
   const [logs, setLogs] = useState<ChatLogEntry[]>(initialLogs);
   const [filterJenis, setFilterJenis] = useState<'semua' | ChatResultType>('semua');
   const [refreshing, setRefreshing] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     const acc = {
@@ -56,12 +57,21 @@ export function ChatLogsViewer({ initialLogs }: ChatLogsViewerProps) {
 
   async function handleRefresh() {
     setRefreshing(true);
+    setFeedback(null);
     try {
       const res = await fetch('/api/admin/chat-logs', { cache: 'no-store' });
-      const body = (await res.json()) as { ok?: boolean; items?: ChatLogEntry[] };
-      if (res.ok && body.ok && Array.isArray(body.items)) {
-        setLogs(body.items);
+      const body = (await res.json()) as {
+        ok?: boolean;
+        items?: ChatLogEntry[];
+        message?: string;
+      };
+      if (!res.ok || !body.ok || !Array.isArray(body.items)) {
+        setFeedback(body.message || 'Gagal memuat ulang log percakapan.');
+        return;
       }
+      setLogs(body.items);
+    } catch {
+      setFeedback('Terjadi gangguan jaringan saat memuat ulang log percakapan.');
     } finally {
       setRefreshing(false);
     }
@@ -92,6 +102,16 @@ export function ChatLogsViewer({ initialLogs }: ChatLogsViewerProps) {
           <span>{refreshing ? 'Memuat...' : 'Muat Ulang Log'}</span>
         </button>
       </div>
+
+      {feedback && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 border border-merah bg-white p-3.5 text-sm text-merah"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{feedback}</span>
+        </div>
+      )}
 
       {/* Ringkasan Klasifikasi */}
       <div className="grid grid-cols-2 border border-garis bg-white sm:grid-cols-5 sm:divide-x sm:divide-garis">

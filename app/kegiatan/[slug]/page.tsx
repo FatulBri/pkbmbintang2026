@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { PhotoPlaceholder } from '@/components/PhotoPlaceholder';
-import { formatTanggalIndonesia, getActivityBySlug } from '@/lib/data/public-queries';
+import { getActivityBySlug } from '@/lib/data/public-queries';
+import { getUserPreferences } from '@/lib/i18n-server';
+import { formatDateForLocale, t } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +16,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const item = await getActivityBySlug(slug);
+  const [item, { locale }] = await Promise.all([
+    getActivityBySlug(slug),
+    getUserPreferences(),
+  ]);
   if (!item) {
     return { title: 'Kegiatan Tidak Ditemukan' };
   }
@@ -30,7 +35,10 @@ export default async function KegiatanDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = await getActivityBySlug(slug);
+  const [item, { locale }] = await Promise.all([
+    getActivityBySlug(slug),
+    getUserPreferences(),
+  ]);
 
   if (!item) {
     notFound();
@@ -45,12 +53,12 @@ export default async function KegiatanDetailPage({
             className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-ungu hover:text-hijau"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke daftar kegiatan</span>
+            <span>{t(locale, 'activityBack')}</span>
           </Link>
 
           <header className="mt-6 border-b border-garis pb-6">
             <p className="text-xs font-medium text-tinta-redup">
-              {formatTanggalIndonesia(item.tanggal)}
+              {formatDateForLocale(item.tanggal, locale)}
             </p>
             <h1 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">{item.judul}</h1>
             <p className="mt-3 flex items-start gap-2 text-sm text-tinta-redup">

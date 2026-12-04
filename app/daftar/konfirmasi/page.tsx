@@ -7,6 +7,8 @@ import {
   buildWhatsAppUrl,
   getKontakContent,
 } from '@/lib/data/public-queries';
+import { getUserPreferences } from '@/lib/i18n-server';
+import { t } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +25,10 @@ export default async function KonfirmasiPendaftaranPage({
   const sp = await searchParams;
   const refNumber = (sp.ref || '').trim();
   const program = (sp.program || '').trim();
-  const kontak = await getKontakContent();
+  const [kontak, { locale }] = await Promise.all([
+    getKontakContent(),
+    getUserPreferences(),
+  ]);
 
   const waHref = buildWhatsAppUrl(
     kontak.whatsapp_tautan,
@@ -47,15 +52,15 @@ export default async function KonfirmasiPendaftaranPage({
               <div className="flex items-start gap-3 text-hijau">
                 <CheckCircle2 className="mt-1 h-6 w-6 shrink-0" strokeWidth={2} />
                 <div>
-                  <p className="text-sm font-semibold text-hijau">Pra-Pendaftaran Diterima</p>
+                  <p className="text-sm font-semibold text-hijau">{t(locale, 'confirmationReceived')}</p>
                   <h1 className="mt-1 font-serif text-2xl font-semibold sm:text-3xl">
-                    Data Anda Berhasil Disimpan
+                    {t(locale, 'confirmationSaved')}
                   </h1>
                 </div>
               </div>
 
               <div className="mt-6 border border-garis bg-kertas-gelap p-5">
-                <p className="text-xs font-semibold text-tinta-redup">Nomor Referensi Anda</p>
+                <p className="text-xs font-semibold text-tinta-redup">{t(locale, 'confirmationReference')}</p>
                 <p
                   data-testid="reg-confirm-ref"
                   className="mt-1 font-mono text-2xl font-semibold tabular-nums text-tinta sm:text-3xl"
@@ -64,23 +69,21 @@ export default async function KonfirmasiPendaftaranPage({
                 </p>
                 {program && (
                   <p className="mt-2 text-sm text-tinta">
-                    Program pilihan: <span className="font-semibold text-ungu">{program}</span> ·
-                    Status awal: <span className="font-semibold text-hijau">Baru</span>
+                    {t(locale, 'confirmationSelectedProgram')} <span className="font-semibold text-ungu">{program}</span> ·
+                    {t(locale, 'confirmationInitialStatus')} <span className="font-semibold text-hijau">{locale === 'en' ? 'New' : 'Baru'}</span>
                   </p>
                 )}
               </div>
 
               <div className="mt-6 space-y-3 text-sm text-tinta">
-                <p className="font-semibold text-tinta">Langkah selanjutnya:</p>
+                <p className="font-semibold text-tinta">{t(locale, 'confirmationNextSteps')}</p>
                 <ol className="list-decimal space-y-2 pl-5">
-                  <li>Catat atau tangkap layar nomor referensi di atas sebagai bukti pengajuan.</li>
+                  <li>{t(locale, 'confirmationStepOne')}</li>
                   <li>
-                    Pengurus PKBM Bintang akan menghubungi nomor WhatsApp yang Anda daftarkan untuk
-                    menjadwalkan verifikasi berkas fisik.
+                    {t(locale, 'confirmationStepTwo')}
                   </li>
                   <li>
-                    Siapkan dokumen persyaratan resmi saat hadir di sekretariat PKBM Bintang
-                    Kecamatan Tigaraksa.
+                    {t(locale, 'confirmationStepThree')}
                   </li>
                 </ol>
               </div>
@@ -91,7 +94,7 @@ export default async function KonfirmasiPendaftaranPage({
                   data-testid="konfirmasi-cek-status"
                   className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
                 >
-                  Cek Status Pendaftaran
+                  {t(locale, 'confirmationCheckStatus')}
                 </Link>
                 {contactHref && (
                   <a
@@ -100,32 +103,33 @@ export default async function KonfirmasiPendaftaranPage({
                     rel={waHref ? 'noopener noreferrer' : undefined}
                     className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-ungu px-5 py-2.5 text-sm font-semibold text-ungu transition-colors duration-150 hover:bg-ungu hover:text-kertas"
                   >
-                    {waHref ? 'Konfirmasi ke WhatsApp Pengurus' : 'Hubungi Pengurus lewat Email'}
+                    {waHref
+                      ? t(locale, 'confirmationWhatsapp')
+                      : t(locale, 'confirmationEmail')}
                   </a>
                 )}
                 <Link
                   href="/"
                   className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] border border-garis px-5 py-2.5 text-sm font-semibold text-tinta transition-colors duration-150 hover:border-tinta"
                 >
-                  Kembali ke Beranda
+                  {t(locale, 'confirmationHome')}
                 </Link>
               </div>
             </div>
           ) : (
             <div className="border border-garis bg-kertas p-6 sm:p-10">
               <h1 className="font-serif text-2xl font-semibold">
-                Nomor Referensi Tidak Ditemukan
+                {t(locale, 'confirmationMissing')}
               </h1>
               <p className="mt-3 text-sm text-tinta-redup">
-                Silakan isi formulir pra-pendaftaran terlebih dahulu untuk memperoleh nomor
-                referensi resmi.
+                {t(locale, 'confirmationMissingHelp')}
               </p>
               <div className="mt-6">
                 <Link
                   href="/daftar"
                   className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas"
                 >
-                  Buka Formulir Pra-Pendaftaran
+                  {t(locale, 'confirmationOpenForm')}
                 </Link>
               </div>
             </div>
