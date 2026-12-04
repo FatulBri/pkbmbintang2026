@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { PublicShell } from '@/components/layout/PublicShell';
-import { PhotoPlaceholder } from '@/components/PhotoPlaceholder';
+import { BintangMonument3D } from '@/components/three/BintangMonument3D';
+import { InteractiveProgramSection } from '@/components/home/InteractiveProgramSection';
+import { InteractiveAlurSteps } from '@/components/home/InteractiveAlurSteps';
 import {
   buildWhatsAppUrl,
   formatTanggalIndonesia,
@@ -40,40 +42,40 @@ export default async function HomePage() {
     'Halo pengurus PKBM Bintang, saya ingin menanyakan informasi program dan pendaftaran.'
   );
 
-  const stepBgClasses = ['bg-hijau', 'bg-ungu', 'bg-merah'];
-
   return (
     <PublicShell>
-      {/* 1. Bagian Hero Rata Kiri (seluruh teks dapat diubah melalui site_content 'beranda') */}
+      {/* 1. Bagian Hero Rata Kiri + Model 3D Interaktif */}
       <section className="border-b border-garis bg-kertas py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="text-sm font-semibold text-ungu">
-                {profil.nama_lembaga} · NPSN {profil.npsn} · {profil.kecamatan}
-              </p>
-              <h1 className="mt-3 font-serif text-3xl font-semibold sm:text-5xl">
-                {beranda.judul_hero}
-              </h1>
-              <p className="mt-4 max-w-[68ch] text-tinta">{beranda.subjudul_hero}</p>
+          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+            <div className="flex flex-col justify-between lg:col-span-6">
+              <div>
+                <p className="text-sm font-semibold text-ungu">
+                  {profil.nama_lembaga} · NPSN {profil.npsn} · {profil.kecamatan}
+                </p>
+                <h1 className="mt-3 font-serif text-3xl font-semibold sm:text-5xl">
+                  {beranda.judul_hero}
+                </h1>
+                <p className="mt-4 max-w-[68ch] text-tinta">{beranda.subjudul_hero}</p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-5">
-                <Link
-                  href="/daftar"
-                  data-testid="hero-cta-daftar"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] bg-hijau px-6 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
-                >
-                  {beranda.teks_tombol_utama}
-                </Link>
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="hero-cta-whatsapp"
-                  className="inline-flex min-h-[44px] items-center text-base font-medium text-ungu underline underline-offset-4 transition-colors duration-150 hover:text-hijau"
-                >
-                  {beranda.teks_tautan_wa}
-                </a>
+                <div className="mt-8 flex flex-wrap items-center gap-5">
+                  <Link
+                    href="/daftar"
+                    data-testid="hero-cta-daftar"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] bg-hijau px-6 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+                  >
+                    {beranda.teks_tombol_utama}
+                  </Link>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="hero-cta-whatsapp"
+                    className="inline-flex min-h-[44px] items-center text-base font-medium text-ungu underline underline-offset-4 transition-colors duration-150 hover:text-hijau"
+                  >
+                    {beranda.teks_tautan_wa}
+                  </a>
+                </div>
               </div>
 
               <dl className="mt-10 grid grid-cols-1 border-t border-garis pt-6 sm:grid-cols-3 sm:gap-6">
@@ -94,13 +96,8 @@ export default async function HomePage() {
               </dl>
             </div>
 
-            <div className="lg:col-span-5">
-              <PhotoPlaceholder
-                src={beranda.foto_hero}
-                alt="kegiatan belajar warga belajar PKBM Bintang Tigaraksa"
-                caption={beranda.foto_hero_keterangan}
-                aspectRatio="4/3"
-              />
+            <div className="lg:col-span-6">
+              <BintangMonument3D programs={programs} />
             </div>
           </div>
         </div>
@@ -126,33 +123,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-8 border-t-2 border-hijau bg-kertas px-5 sm:px-6">
-            {programs.map((program, idx) => (
-              <article
-                key={program.id}
-                className="grid grid-cols-1 items-start gap-3 border-b border-garis py-6 sm:grid-cols-12 sm:gap-6"
-              >
-                <div className="font-serif text-2xl font-semibold tabular-nums text-hijau sm:col-span-2">
-                  {String(idx + 1).padStart(2, '0')}
-                </div>
-                <div className="sm:col-span-7">
-                  <h3 className="font-serif text-xl font-semibold text-tinta">{program.nama}</h3>
-                  <p className="mt-1 text-xs font-semibold text-ungu">
-                    {program.jenjang} · Akreditasi {program.akreditasi} · {program.kurikulum}
-                  </p>
-                  <p className="mt-2 max-w-[68ch] text-sm text-tinta">{program.deskripsi}</p>
-                </div>
-                <div className="sm:col-span-3 sm:text-right">
-                  <Link
-                    href={`/program/${program.slug}`}
-                    className="inline-flex min-h-[44px] items-center text-sm font-semibold text-hijau underline underline-offset-4 hover:text-ungu"
-                  >
-                    Detail program
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+          <InteractiveProgramSection programs={programs} />
         </div>
       </section>
 
@@ -182,28 +153,11 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <ol className="divide-y divide-garis border-y border-garis lg:col-span-8">
-              {infoPendaftaran.alur.map((step, index) => (
-                <li
-                  key={step.langkah}
-                  className="grid grid-cols-1 items-start gap-4 py-6 sm:grid-cols-12"
-                >
-                  <div className="sm:col-span-2">
-                    <span
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-[4px] font-serif text-xl font-semibold tabular-nums text-kertas ${
-                        stepBgClasses[index % stepBgClasses.length]
-                      }`}
-                    >
-                      {step.langkah}
-                    </span>
-                  </div>
-                  <div className="sm:col-span-10">
-                    <h3 className="font-serif text-xl font-semibold text-tinta">{step.judul}</h3>
-                    <p className="mt-1.5 max-w-[68ch] text-sm text-tinta">{step.deskripsi}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <InteractiveAlurSteps
+              steps={infoPendaftaran.alur}
+              syarat={infoPendaftaran.syarat}
+              jadwal={infoPendaftaran.jadwal_pendaftaran}
+            />
           </div>
         </div>
       </section>

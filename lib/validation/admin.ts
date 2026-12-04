@@ -52,6 +52,7 @@ export const previewBootstrapSchema = z.object({
     .max(100)
     .optional()
     .or(z.literal('')),
+  autoLogin: z.boolean().optional(),
 });
 
 export const newsFormSchema = z.object({

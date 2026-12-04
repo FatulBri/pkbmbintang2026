@@ -1,6 +1,11 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { isSameOriginHeaders } from '@/lib/auth/session';
+import {
+  buildPreviewCookieOptions,
+  isSameOriginHeaders,
+  PREVIEW_SESSION_COOKIE,
+  signPreviewSessionToken,
+} from '@/lib/auth/session';
 import { getPreviewStore, hashPasswordScrypt } from '@/lib/preview/store';
 import { isSupabaseSchemaReady } from '@/lib/supabase/server';
 import { previewBootstrapSchema } from '@/lib/validation/admin';
@@ -70,9 +75,10 @@ export async function POST(req: NextRequest) {
 
   const adminCreds = hashPasswordScrypt(data.adminPassword);
   const now = new Date().toISOString();
+  const adminId = `preview-admin-${crypto.randomUUID().slice(0, 8)}`;
 
   store.users.push({
-    id: `preview-admin-${crypto.randomUUID().slice(0, 8)}`,
+    id: adminId,
     nama: data.adminNama,
     email: adminEmail,
     peran: 'admin',
@@ -96,5 +102,15 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  const res = NextResponse.json(
+    { ok: true, autoLoggedIn: Boolean(data.autoLogin) },
+    { status: 201 }
+  );
+
+  if (data.autoLogin) {
+    const token = signPreviewSessionToken(adminId, 'admin');
+    res.cookies.set(PREVIEW_SESSION_COOKIE, token, buildPreviewCookieOptions(req));
+  }
+
+  return res;
 }

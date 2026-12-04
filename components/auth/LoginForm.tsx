@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Lock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandMark';
 
 interface LoginFormProps {
@@ -38,6 +38,8 @@ export function LoginForm({
   const [tutorNama, setTutorNama] = useState('Tutor PKBM Bintang');
   const [tutorEmail, setTutorEmail] = useState('tutor@pkbmbintang.test');
   const [tutorPassword, setTutorPassword] = useState('');
+  const [showBootPassword, setShowBootPassword] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [bootstrapLoading, setBootstrapLoading] = useState(false);
   const [bootstrapError, setBootstrapError] = useState('');
   const [bootstrapSuccess, setBootstrapSuccess] = useState('');
@@ -101,12 +103,24 @@ export function LoginForm({
           tutorNama: tutorPassword ? tutorNama.trim() : '',
           tutorEmail: tutorPassword ? tutorEmail.trim() : '',
           tutorPassword: tutorPassword || '',
+          autoLogin: true,
         }),
       });
-      const body = (await res.json()) as { ok?: boolean; message?: string };
+      const body = (await res.json()) as {
+        ok?: boolean;
+        autoLoggedIn?: boolean;
+        message?: string;
+      };
       if (!res.ok || !body.ok) {
         setBootstrapError(body.message || 'Gagal menyiapkan akun awal pratinjau.');
         setBootstrapLoading(false);
+        return;
+      }
+
+      if (body.autoLoggedIn) {
+        const target = nextPath.startsWith('/admin') ? nextPath : '/admin';
+        router.push(target);
+        router.refresh();
         return;
       }
 
@@ -186,11 +200,11 @@ export function LoginForm({
             >
               <div>
                 <h2 className="font-serif text-lg font-semibold text-tinta">
-                  Siapkan Akun Uji Awal
+                  Buat ID &amp; Kata Sandi Admin Sementara
                 </h2>
                 <p className="mt-1 text-xs text-tinta-redup">
-                  Tentukan kata sandi Admin (dan opsional Tutor) untuk menguji fitur Panel Admin dan
-                  kontrol peran di peramban.
+                  Tentukan email serta kata sandi pilihan Anda (minimal 8 karakter). Setelah disimpan,
+                  Anda langsung masuk ke Panel Admin secara otomatis.
                 </p>
               </div>
 
@@ -240,17 +254,27 @@ export function LoginForm({
                   >
                     Kata Sandi Admin (minimal 8 karakter)
                   </label>
-                  <input
-                    id="boot-admin-password"
-                    data-testid="boot-admin-password"
-                    type="password"
-                    required
-                    minLength={8}
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Minimal 8 karakter"
-                    className="mt-1.5 h-12 w-full rounded-[4px] border border-tinta bg-white px-3.5 text-base text-tinta"
-                  />
+                  <div className="relative mt-1.5">
+                    <input
+                      id="boot-admin-password"
+                      data-testid="boot-admin-password"
+                      type={showBootPassword ? 'text' : 'password'}
+                      required
+                      minLength={8}
+                      value={adminPassword}
+                      onChange={(e) => setAdminPassword(e.target.value)}
+                      placeholder="Minimal 8 karakter"
+                      className="h-12 w-full rounded-[4px] border border-tinta bg-white pl-3.5 pr-12 text-base text-tinta"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowBootPassword((v) => !v)}
+                      aria-label={showBootPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                      className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-[4px] text-tinta-redup hover:text-tinta"
+                    >
+                      {showBootPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -301,7 +325,9 @@ export function LoginForm({
                 data-testid="boot-submit"
                 className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[4px] bg-hijau px-6 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap disabled:opacity-60"
               >
-                {bootstrapLoading ? 'Menyimpan Akun Awal...' : 'Simpan & Lanjut ke Form Masuk'}
+                {bootstrapLoading
+                  ? 'Menyimpan & Membuka Panel...'
+                  : 'Simpan & Masuk ke Panel Admin'}
               </button>
             </form>
           ) : (
@@ -339,18 +365,28 @@ export function LoginForm({
                 <label htmlFor="login-password" className="block text-sm font-semibold text-tinta">
                   Kata Sandi
                 </label>
-                <input
-                  id="login-password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  data-testid="login-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan kata sandi"
-                  className="mt-2 h-12 w-full rounded-[4px] border border-tinta bg-white px-3.5 text-base text-tinta"
-                />
+                <div className="relative mt-2">
+                  <input
+                    id="login-password"
+                    name="password"
+                    type={showLoginPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    data-testid="login-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Masukkan kata sandi"
+                    className="h-12 w-full rounded-[4px] border border-tinta bg-white pl-3.5 pr-12 text-base text-tinta"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowLoginPassword((v) => !v)}
+                    aria-label={showLoginPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-[4px] text-tinta-redup hover:text-tinta"
+                  >
+                    {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <button
