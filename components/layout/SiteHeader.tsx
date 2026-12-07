@@ -34,6 +34,8 @@ function setPreferenceCookie(name: string, value: string) {
 }
 
 export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const menuButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -71,6 +73,7 @@ export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) 
           <button
             key={option}
             type="button"
+            disabled={!ready}
             lang={option}
             aria-pressed={locale === option}
             onClick={() => {
@@ -88,6 +91,7 @@ export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) 
       </div>
       <button
         type="button"
+            disabled={!ready}
         aria-label={t(locale, currentTheme === 'dark' ? 'themeToLight' : 'themeToDark')}
         title={t(locale, currentTheme === 'dark' ? 'themeToLight' : 'themeToDark')}
         onClick={() => {
@@ -165,6 +169,7 @@ export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) 
 
           <button
             type="button"
+            disabled={!ready}
             ref={menuButton}
             data-testid="btn-hamburger"
             aria-label={t(locale, menuOpen ? 'navClose' : 'navOpen')}

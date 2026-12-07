@@ -69,6 +69,10 @@ const RESULT_META: Record<Exclude<ChatResultType, 'terjawab'>, { key: 'chatCostL
 };
 
 export function ChatWidget({ whatsappDigits, contactEmail, locale }: ChatWidgetProps) {
+  const [ready, setReady] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  useEffect(() => setReady(true), []);
+
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -91,13 +95,20 @@ export function ChatWidget({ whatsappDigits, contactEmail, locale }: ChatWidgetP
   }, [open, messages, sending]);
 
   useEffect(() => {
-    if (open) {
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 60);
-      return () => clearTimeout(timer);
+    if (!open) return;
+    inputRef.current?.focus();
+    const panel = inputRef.current?.closest('section');
+    function onEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') closePanel();
     }
+    panel?.addEventListener('keydown', onEscape);
+    return () => panel?.removeEventListener('keydown', onEscape);
   }, [open]);
+
+  function closePanel() {
+    setOpen(false);
+    launcher.current?.focus();
+  }
 
   async function submitQuestion() {
     if (sending) return;
@@ -185,7 +196,7 @@ export function ChatWidget({ whatsappDigits, contactEmail, locale }: ChatWidgetP
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       void submitQuestion();
     }
@@ -196,6 +207,7 @@ export function ChatWidget({ whatsappDigits, contactEmail, locale }: ChatWidgetP
       {open && (
         <section
           role="dialog"
+          id="chat-widget-panel"
           aria-label={t(locale, 'chatTitle')}
           data-testid="chat-panel"
           className="fixed bottom-20 left-4 right-4 z-50 flex max-h-[min(74vh,520px)] flex-col border border-tinta border-t-2 border-t-hijau bg-kertas sm:left-auto sm:right-4 sm:w-[390px]"
@@ -214,7 +226,7 @@ export function ChatWidget({ whatsappDigits, contactEmail, locale }: ChatWidgetP
               type="button"
               data-testid="chat-close"
               aria-label={t(locale, 'chatClosePanel')}
-              onClick={() => setOpen(false)}
+              onClick={closePanel}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-kertas/35 text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
             >
               <X className="h-4 w-4" />
@@ -338,7 +350,7 @@ export function ChatWidget({ whatsappDigits, contactEmail, locale }: ChatWidgetP
                   }}
                   onKeyDown={handleKeyDown}
                   placeholder={t(locale, 'chatPlaceholder')}
-                  className="block w-full resize-none rounded-[4px] border border-garis bg-white px-3 py-2 text-sm text-tinta placeholder:text-tinta-redup focus:border-hijau focus:outline-none"
+                  className="block w-full resize-none rounded-[4px] border border-garis bg-kertas px-3 py-2 text-sm text-tinta placeholder:text-tinta-redup focus:border-hijau focus:outline-none"
                 />
               </div>
 
@@ -374,10 +386,14 @@ export function ChatWidget({ whatsappDigits, contactEmail, locale }: ChatWidgetP
       <button
         type="button"
         data-testid="chat-toggle"
+        ref={launcher}
+        disabled={!ready}
+        hidden={!ready}
+        aria-controls={open ? 'chat-widget-panel' : undefined}
         aria-expanded={open}
         aria-label={t(locale, open ? 'chatCloseAssistant' : 'chatOpenAssistant')}
         onClick={() => setOpen((prev) => !prev)}
-        className="fixed bottom-4 right-4 z-40 inline-flex h-11 min-h-[44px] items-center gap-2 whitespace-nowrap rounded-[4px] border border-hijau-gelap bg-hijau px-4 py-2 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
+        className="hidden:hidden fixed bottom-4 right-4 z-40 inline-flex h-11 min-h-[44px] items-center gap-2 whitespace-nowrap rounded-[4px] border border-hijau-gelap bg-hijau px-4 py-2 text-sm font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap"
       >
         {open ? (
           <>
