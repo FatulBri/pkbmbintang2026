@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI, Type } from '@google/genai';
 import { getApprovedKnowledgeEntries } from '@/lib/data/admin-queries';
 import { t } from '@/lib/i18n';
 import type { Locale } from '@/lib/preferences';
@@ -298,19 +298,7 @@ export function evaluateDeterministicTestMode(
   };
 }
 
-function resolveGeminiModel(): string {
-  const candidate = process.env.LLM_MODEL?.trim();
-  if (
-    candidate &&
-    (candidate.startsWith('gemini-4-') || candidate.startsWith('gemini-3')) &&
-    !candidate.includes('image') &&
-    !candidate.includes('tts') &&
-    !candidate.includes('live')
-  ) {
-    return candidate;
-  }
-  return 'gemini-4-hydrogen';
-}
+const DEFAULT_MODEL = 'gemini-flash-lite-latest';
 
 function buildKnowledgeContext(approvedEntries: KnowledgeEntry[]): string {
   if (approvedEntries.length === 0) {
@@ -329,12 +317,10 @@ async function callGeminiWithKnowledge(
   approvedEntries: KnowledgeEntry[],
   locale: Locale
 ): Promise<ChatServiceResult> {
-  const apiKey = (process.env.GEMINI_API_KEY || process.env.LLM_API_KEY || '').trim();
-  if (
-    !apiKey ||
-    apiKey === 'MY_GEMINI_API_KEY' ||
-    apiKey === 'your-llm-api-key'
-  ) {
+  const apiKey = [process.env.GEMINI_API_KEY, process.env.LLM_API_KEY]
+    .map(key => key?.trim())
+    .find(key => key && !['MY_GEMINI_API_KEY', 'your-llm-api-key'].includes(key));
+  if (!apiKey) {
     return {
       jenis_hasil: 'galat',
       pesan: t(locale, 'assistantError'),
@@ -343,11 +329,7 @@ async function callGeminiWithKnowledge(
 
   const ai = new GoogleGenAI({
     apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
+    httpOptions: { apiVersion: 'v1beta' },
   });
 
   const knowledgeContext = buildKnowledgeContext(approvedEntries);
@@ -378,18 +360,14 @@ ATURAN WAJIB:
 BASIS PENGETAHUAN RESMI:
 ${knowledgeContext}`;
 
-  const model = resolveGeminiModel();
-  const TIMEOUT_MS = 25_000;
-
-  let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
-
-  try {
-    const responsePromise = ai.models.generateContent({
+  const model = process.env.LLM_MODEL?.trim() || DEFAULT_MODEL;
+  const deadline = AbortSignal.timeout(25_000);
+  const generate = (model: string) => ai.models.generateContent({
       model,
       contents: pesan,
       config: {
         systemInstruction,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        abortSignal: deadline,
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -407,13 +385,13 @@ ${knowledgeContext}`;
       },
     });
 
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      timeoutHandle = setTimeout(() => {
-        reject(new Error('CHATBOT_TIMEOUT'));
-      }, TIMEOUT_MS);
+  try {
+    const response = await generate(model).catch(error => {
+      if (model !== DEFAULT_MODEL && [404, 503].includes(error?.status) && !deadline.aborted) {
+        return generate(DEFAULT_MODEL);
+      }
+      throw error;
     });
-
-    const response = await Promise.race([responsePromise, timeoutPromise]);
     const rawText = response.text?.trim();
     if (!rawText) {
       return { jenis_hasil: 'galat', pesan: t(locale, 'assistantError') };
@@ -449,9 +427,8 @@ ${knowledgeContext}`;
       pesan: replyText,
     };
   } catch (err) {
-    const errMsg = err instanceof Error ? err.message : 'Unknown chatbot error';
-    console.error('[Chatbot LLM]', errMsg);
-    if (err instanceof Error && err.message === 'CHATBOT_TIMEOUT') {
+    console.error('[Chatbot Gemini]', { model, status: (err as { status?: number })?.status });
+    if (deadline.aborted) {
       return {
         jenis_hasil: 'galat',
         pesan: t(locale, 'assistantTimeout'),
@@ -461,8 +438,6 @@ ${knowledgeContext}`;
       jenis_hasil: 'galat',
       pesan: t(locale, 'assistantError'),
     };
-  } finally {
-    if (timeoutHandle) clearTimeout(timeoutHandle);
   }
 }
 

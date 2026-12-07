@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
         jenis_hasil: result.jenis_hasil,
         pesan: result.pesan,
       },
-      { status: 200 }
+      { status: result.jenis_hasil === 'galat' ? 503 : 200 }
     );
   } catch {
     try {
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
         jenis_hasil: 'galat',
         pesan: t(locale, 'assistantError'),
       },
-      { status: 200 }
+      { status: 503 }
     );
   }
 }
