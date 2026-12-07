@@ -474,6 +474,24 @@ export async function handleChatMessage(
     return evaluateDeterministicTestMode(pesan, approvedEntries, locale);
   }
 
+  const program = pesan.match(/\bpaket\s+([abc])\b/i);
+  if (locale === 'id' && program && /\b(setara|jenjang|setingkat)\b/i.test(pesan)
+      && !CONSULTATION_PATTERNS.some(pattern => pattern.test(pesan))) {
+    const equivalence = new RegExp(
+      `\\bPaket\\s+${program[1]}(?:\\s+IPS)?\\s*\\(?setara\\s+(SD|SMP|SMA)(?:\\s+peminatan IPS)?\\b`,
+      'i'
+    );
+    for (const entry of approvedEntries) {
+      const match = entry.isi.match(equivalence);
+      if (match) {
+        return {
+          jenis_hasil: 'terjawab',
+          pesan: 'Dari FAQ resmi PKBM Bintang:\n' + match[0].replace(/\s*\(/, ' ') + '.',
+        };
+      }
+    }
+  }
+
   const exact = approvedEntries.find(entry =>
     entry.topik.trim().toLowerCase() === pesan.trim().replace(/[?.!]+$/, '').toLowerCase()
   );
