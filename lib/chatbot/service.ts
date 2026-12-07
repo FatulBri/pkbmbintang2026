@@ -311,6 +311,13 @@ function answerFromKnowledge(
   };
 }
 
+const ADMISSION_FAQ_WORDS = new Set(
+  ('dokumen dokumennya berkas berkasnya syarat syaratnya persyaratan persyaratannya ' +
+    'apa apaan saja aja yang perlu harus disiapkan dipersiapkan dibawa siapkan bawa ' +
+    'untuk buat daftar mendaftar pendaftaran pra daring online di pkbm bintang ' +
+    'saya mau ingin tolong sebutkan ya kak min').split(' ')
+);
+
 const DEFAULT_MODEL = 'gemini-flash-lite-latest';
 
 function buildKnowledgeContext(approvedEntries: KnowledgeEntry[]): string {
@@ -489,6 +496,18 @@ export async function handleChatMessage(
           pesan: 'Dari FAQ resmi PKBM Bintang:\n' + match[0].replace(/\s*\(/, ' ') + '.',
         };
       }
+    }
+  }
+
+  // Pertanyaan umum tentang berkas memakai persyaratan yang disetujui pengurus.
+  const words = pesan.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').trim().split(/\s+/);
+  if (locale === 'id' && words.some(word => /^(dokumen|berkas|syarat|persyaratan)(nya)?$/.test(word))
+      && words.every(word => ADMISSION_FAQ_WORDS.has(word))) {
+    const requirements = approvedEntries.find(entry =>
+      entry.kategori === 'syarat_pendaftaran' && entry.isi.trim() && !containsMonetaryLeak(entry.isi)
+    );
+    if (requirements) {
+      return { jenis_hasil: 'terjawab', pesan: 'Dari FAQ resmi PKBM Bintang:\n' + requirements.isi };
     }
   }
 
