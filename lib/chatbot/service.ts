@@ -224,6 +224,15 @@ export function evaluateDeterministicTestMode(
     };
   }
 
+  return answerFromKnowledge(pesan, approvedEntries, locale);
+}
+
+function answerFromKnowledge(
+  pesan: string,
+  approvedEntries: KnowledgeEntry[],
+  locale: Locale
+): ChatServiceResult {
+  const lower = pesan.toLowerCase().trim();
   if (CONSULTATION_PATTERNS.some((p) => p.test(lower))) {
     return {
       jenis_hasil: 'fallback',
@@ -246,6 +255,7 @@ export function evaluateDeterministicTestMode(
     };
   }
 
+  const namedProgram = lower.match(/\bpaket\s+([abc])\b/i)?.[1];
   let bestEntry: KnowledgeEntry | null = null;
   let bestScore = 0;
 
@@ -254,6 +264,8 @@ export function evaluateDeterministicTestMode(
     const kategoriLower = entry.kategori.replace(/_/g, ' ').toLowerCase();
     const isiLower = entry.isi.toLowerCase();
     const combined = `${topikLower} ${kategoriLower} ${isiLower}`;
+
+    if (namedProgram && !combined.includes('paket ' + namedProgram)) continue;
 
     let matchedDistinct = 0;
     let weightedScore = 0;
@@ -270,6 +282,7 @@ export function evaluateDeterministicTestMode(
       if (inTopik || inKategori || inIsi) {
         matchedDistinct += 1;
         weightedScore += inTopik ? 3 : inKategori ? 2 : 1;
+        if (isiLower.includes(token)) weightedScore += 1;
       }
     }
 
@@ -361,7 +374,7 @@ BASIS PENGETAHUAN RESMI:
 ${knowledgeContext}`;
 
   const model = process.env.LLM_MODEL?.trim() || DEFAULT_MODEL;
-  const deadline = AbortSignal.timeout(25_000);
+  const deadline = AbortSignal.timeout(8_000);
   const generate = (model: string) => ai.models.generateContent({
       model,
       contents: pesan,
@@ -461,5 +474,26 @@ export async function handleChatMessage(
     return evaluateDeterministicTestMode(pesan, approvedEntries, locale);
   }
 
-  return callGeminiWithKnowledge(pesan, approvedEntries, locale);
+  const exact = approvedEntries.find(entry =>
+    entry.topik.trim().toLowerCase() === pesan.trim().replace(/[?.!]+$/, '').toLowerCase()
+  );
+  if (locale === 'id' && exact && !containsMonetaryLeak(exact.isi)) {
+    return { jenis_hasil: 'terjawab', pesan: 'Dari FAQ resmi PKBM Bintang:\n' + exact.isi };
+  }
+
+  const result = await callGeminiWithKnowledge(pesan, approvedEntries, locale);
+  if (result.jenis_hasil !== 'galat') return result;
+
+  if (locale === 'id') {
+    const faq = answerFromKnowledge(pesan, approvedEntries, locale);
+    if (faq.jenis_hasil === 'terjawab' && !containsMonetaryLeak(faq.pesan)) {
+      return { ...faq, pesan: 'Dari FAQ resmi PKBM Bintang:\n' + faq.pesan };
+    }
+  }
+  return {
+    jenis_hasil: 'fallback',
+    pesan: locale === 'en'
+      ? 'The AI assistant is temporarily unavailable. Please contact PKBM Bintang staff for this question.'
+      : 'Asisten AI sedang tidak tersedia. Untuk pertanyaan ini, silakan hubungi pengurus PKBM Bintang.',
+  };
 }

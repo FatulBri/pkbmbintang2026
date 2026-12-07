@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { handleChatMessage } from '@/lib/chatbot/service';
 import { recordAnonymousChatLog } from '@/lib/data/admin-queries';
 import { t } from '@/lib/i18n';
@@ -86,11 +86,7 @@ export async function POST(req: NextRequest) {
   try {
     const result = await handleChatMessage(question, locale);
 
-    try {
-      await recordAnonymousChatLog(question, result.jenis_hasil);
-    } catch {
-      // Kegagalan pencatatan log tidak boleh mengganggu respons ke pengunjung
-    }
+    after(() => recordAnonymousChatLog(question, result.jenis_hasil));
 
     return NextResponse.json(
       {
@@ -100,11 +96,7 @@ export async function POST(req: NextRequest) {
       { status: result.jenis_hasil === 'galat' ? 503 : 200 }
     );
   } catch {
-    try {
-      await recordAnonymousChatLog(question, 'galat');
-    } catch {
-      // Abaikan jika penyimpanan log juga bermasalah
-    }
+    after(() => recordAnonymousChatLog(question, 'galat'));
 
     return NextResponse.json(
       {
