@@ -3,7 +3,7 @@ import { requireStaff } from '@/lib/auth/session';
 import { getPreviewStore, hashPasswordScrypt } from '@/lib/preview/store';
 import { isValidRecordId } from '@/lib/security/rate-limit';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
-import { isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { isSupabaseConfigured } from '@/lib/supabase/server';
 import { updateTutorSchema } from '@/lib/validation/admin';
 
 export async function PATCH(
@@ -53,7 +53,7 @@ export async function PATCH(
     );
   }
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabaseAdmin = createAdminSupabaseClient();
     if (!supabaseAdmin) {
       return NextResponse.json(

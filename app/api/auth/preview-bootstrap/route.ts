@@ -12,7 +12,7 @@ import {
   getClientIpFromHeaders,
   type RateLimitBucket,
 } from '@/lib/security/rate-limit';
-import { isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { isSupabaseConfigured } from '@/lib/supabase/server';
 import { previewBootstrapSchema } from '@/lib/validation/admin';
 
 const globalBootstrapRate = globalThis as typeof globalThis & {
@@ -27,7 +27,7 @@ function getBootstrapBuckets(): Map<string, RateLimitBucket> {
 }
 
 export async function GET() {
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     return NextResponse.json(
       { previewMode: false, needsBootstrap: false },
       { headers: { 'Cache-Control': 'no-store' } }
@@ -70,18 +70,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     return NextResponse.json(
       { ok: false, message: 'Inisialisasi pratinjau nonaktif saat Supabase terhubung.' },
       { status: 403, headers: { 'Cache-Control': 'no-store' } }
-    );
-  }
-
-  const store = getPreviewStore();
-  if (store.users.length > 0) {
-    return NextResponse.json(
-      { ok: false, message: 'Akun awal pratinjau sudah dibuat sebelumnya.' },
-      { status: 409, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -111,6 +103,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { ok: false, message: 'Email admin dan tutor tidak boleh sama.' },
       { status: 400 }
+    );
+  }
+
+  const store = getPreviewStore();
+  if (store.users.length > 0) {
+    return NextResponse.json(
+      { ok: false, message: 'Akun awal pratinjau sudah dibuat sebelumnya.' },
+      { status: 409, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 

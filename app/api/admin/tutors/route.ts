@@ -4,7 +4,7 @@ import { requireStaff } from '@/lib/auth/session';
 import { getAdminStaffAccounts } from '@/lib/data/admin-queries';
 import { getPreviewStore, hashPasswordScrypt } from '@/lib/preview/store';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
-import { isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { isSupabaseConfigured } from '@/lib/supabase/server';
 import { createTutorSchema } from '@/lib/validation/admin';
 
 export async function GET() {
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
   const email = parsed.data.email.trim().toLowerCase();
   const password = parsed.data.password;
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabaseAdmin = createAdminSupabaseClient();
     if (!supabaseAdmin) {
       return NextResponse.json(

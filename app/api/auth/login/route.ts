@@ -11,7 +11,7 @@ import {
   getClientIpFromHeaders,
   type RateLimitBucket,
 } from '@/lib/security/rate-limit';
-import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { createServerSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { loginSchema } from '@/lib/validation/admin';
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     if (!supabase) {
       return NextResponse.json(

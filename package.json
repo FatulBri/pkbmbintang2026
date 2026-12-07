@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "node scripts/next-cli.mjs start",
     "clean": "rm -rf .next dist out",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && eslint app components --max-warnings=0",
+    "pretest:e2e": "npm run build",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -32,14 +33,19 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@babel/core": "7",
+    "@babel/eslint-parser": "7",
+    "@babel/plugin-syntax-typescript": "7",
+    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
+    "eslint": "9",
+    "eslint-plugin-jsx-a11y": "6",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "typescript": "^7.0.2"
   }
 }

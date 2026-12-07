@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/session';
 import { getPreviewStore } from '@/lib/preview/store';
 import { isValidRecordId } from '@/lib/security/rate-limit';
-import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { createServerSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { newsFormSchema, slugifyText } from '@/lib/validation/admin';
 
 export async function PATCH(
@@ -53,7 +53,7 @@ export async function PATCH(
   const valid = parsed.data;
   const nowIso = new Date().toISOString();
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     if (!supabase) {
       return NextResponse.json({ ok: false, message: 'Klien basis data tidak siap.' }, { status: 500 });
@@ -162,7 +162,7 @@ export async function DELETE(
     return NextResponse.json({ ok: false, message: 'ID berita tidak valid.' }, { status: 400 });
   }
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     if (!supabase) {
       return NextResponse.json({ ok: false, message: 'Klien basis data tidak siap.' }, { status: 500 });

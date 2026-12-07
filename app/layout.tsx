@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
-import { Lora, Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import { getUserPreferences } from '@/lib/i18n-server';
 import './globals.css';
 
-const lora = Lora({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const lora = localFont({
+  src: './fonts/Lora.ttf',
+  weight: '400 700',
   variable: '--font-lora',
   display: 'swap',
 });
 
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const manrope = localFont({
+  src: './fonts/Manrope.ttf',
+  weight: '400 700',
   variable: '--font-manrope',
   display: 'swap',
 });

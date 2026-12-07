@@ -4,7 +4,7 @@ import {
   isSameOriginHeaders,
   PREVIEW_SESSION_COOKIE,
 } from '@/lib/auth/session';
-import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { createServerSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/server';
 
 export async function POST(req: NextRequest) {
   if (!isSameOriginHeaders(req.headers)) {
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     if (supabase) {
       await supabase.auth.signOut();

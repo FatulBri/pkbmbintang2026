@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, Moon, Sun, X } from 'lucide-react';
@@ -34,6 +34,7 @@ function setPreferenceCookie(name: string, value: string) {
 }
 
 export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) {
+  const menuButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(theme);
@@ -46,6 +47,7 @@ export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) 
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        menuButton.current?.focus();
         setMenuOpen(false);
       }
     };
@@ -109,12 +111,12 @@ export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) 
   return (
     <header className="sticky top-0 z-30 border-b border-garis/80 bg-kertas/95 shadow-[0_8px_28px_rgba(23,43,35,0.06)] backdrop-blur-xl">
       <div className="h-1 w-full bg-gradient-to-r from-hijau via-emas to-ungu" />
-      <div className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:gap-6 xl:px-8">
+      <div className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-2 px-2 py-2.5 min-[360px]:px-4 sm:px-6 lg:gap-6 xl:px-8">
         {/* Zona 1: Wordmark + Logo */}
         <Link
           href="/"
           data-testid="nav-logo"
-          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-sans text-lg font-extrabold uppercase tracking-[0.035em] text-ungu transition-colors duration-150 hover:text-hijau sm:text-xl"
+          className="flex shrink-0 items-center gap-1.5 whitespace-nowrap font-sans text-base min-[360px]:gap-2.5 min-[360px]:text-lg font-extrabold uppercase tracking-[0.035em] text-ungu transition-colors duration-150 hover:text-hijau sm:text-xl"
         >
           <BrandLogo size="sm" />
           <span className="flex flex-col leading-none">
@@ -156,19 +158,20 @@ export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) 
           <Link
             href="/daftar"
             data-testid="nav-cta-daftar"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-hijau px-5 py-2.5 text-sm font-semibold text-kertas shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-hijau-gelap hover:shadow-md"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-hijau px-3 py-2.5 sm:px-5 text-sm font-semibold text-kertas shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-hijau-gelap hover:shadow-md"
           >
             {t(locale, 'navRegister')}
           </Link>
 
           <button
             type="button"
+            ref={menuButton}
             data-testid="btn-hamburger"
             aria-label={t(locale, menuOpen ? 'navClose' : 'navOpen')}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-drawer"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-garis bg-white text-tinta transition-colors duration-150 hover:border-tinta hover:bg-kertas-gelap xl:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-garis bg-kertas text-tinta transition-colors duration-150 hover:border-tinta hover:bg-kertas-gelap xl:hidden"
           >
             {menuOpen ? (
               <X className="h-5 w-5" strokeWidth={1.75} />
@@ -185,7 +188,7 @@ export function SiteHeader({ locale, theme }: { locale: Locale; theme: Theme }) 
           id="mobile-nav-drawer"
           data-testid="mobile-nav-drawer"
           aria-label={t(locale, 'mobileNavLabel')}
-          className="border-t border-garis bg-kertas-gelap shadow-xl xl:hidden"
+          className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-garis bg-kertas-gelap shadow-xl xl:hidden"
         >
           <div className="mx-auto max-w-7xl divide-y divide-garis px-4 py-2 sm:px-6 xl:px-8">
             {NAV_ITEMS.map((item) => {

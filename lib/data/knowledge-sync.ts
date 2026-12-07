@@ -9,7 +9,7 @@ import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import {
   createPublicSupabaseClient,
   createServerSupabaseClient,
-  isSupabaseSchemaReady,
+  isSupabaseConfigured,
 } from '@/lib/supabase/server';
 import type {
   KnowledgeCategory,
@@ -77,7 +77,7 @@ export async function syncSiteContentToKnowledge(
 ): Promise<{ ok: boolean; updatedCount: number; entries: KnowledgeEntry[] }> {
   const targetSet = new Set(targets ?? ['profil', 'info_pendaftaran', 'kontak']);
 
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     const store = getPreviewStore();
     const specs = buildSyncedKnowledgeSpecs(
       store.siteContent.profil,
@@ -137,6 +137,8 @@ export async function syncSiteContentToKnowledge(
     .select('kunci, isi')
     .in('kunci', ['profil', 'info_pendaftaran', 'kontak']);
 
+  if (!contentRows) return { ok: false, updatedCount: 0, entries: [] };
+
   let profil = SEED_PROFIL;
   let info = SEED_INFO_PENDAFTARAN;
   let kontak = SEED_KONTAK;
@@ -166,12 +168,13 @@ export async function syncSiteContentToKnowledge(
 
   let updatedCount = 0;
   for (const spec of specs) {
-    const { data: existing } = await supabase
+    const { data: existing, error: lookupError } = await supabase
       .from('knowledge_entries')
       .select('id')
       .eq('topik', spec.topik)
       .maybeSingle();
 
+    if (lookupError) continue;
     if (existing?.id) {
       const { error } = await supabase
         .from('knowledge_entries')
@@ -200,7 +203,7 @@ export async function syncSiteContentToKnowledge(
     .order('updated_at', { ascending: false });
 
   return {
-    ok: true,
+    ok: updatedCount === specs.length && allEntries !== null,
     updatedCount,
     entries: (allEntries ?? []) as KnowledgeEntry[],
   };

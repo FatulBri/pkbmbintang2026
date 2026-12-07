@@ -2,12 +2,17 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
-  fullyParallel: true,
+  workers: 1,
+  webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
+    command: "node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317",
+    url: "http://127.0.0.1:4317",
+    env: { FORCE_PREVIEW_STORE: "true" },
+  },
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3000',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4317',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

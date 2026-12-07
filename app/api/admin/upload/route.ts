@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/session';
 import { getPreviewStore } from '@/lib/preview/store';
-import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { createServerSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/server';
 
 const MAX_BYTES = 3 * 1024 * 1024; // 3 MB
 
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
 
   const fileName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${detected.ext}`;
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     if (!supabase) {
       return NextResponse.json(

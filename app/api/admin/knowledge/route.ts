@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/session';
 import { getAdminKnowledgeEntries } from '@/lib/data/admin-queries';
 import { getPreviewStore } from '@/lib/preview/store';
-import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { createServerSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { knowledgeFormSchema } from '@/lib/validation/admin';
 
 export async function GET() {
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
   const valid = parsed.data;
   const nowIso = new Date().toISOString();
 
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     if (!supabase) {
       return NextResponse.json({ ok: false, message: 'Klien basis data tidak siap.' }, { status: 500 });

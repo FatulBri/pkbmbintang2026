@@ -9,7 +9,7 @@ import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import {
   createPublicSupabaseClient,
   createServerSupabaseClient,
-  isSupabaseSchemaReady,
+  isSupabaseConfigured,
 } from '@/lib/supabase/server';
 import type {
   ActivityItem,
@@ -29,7 +29,7 @@ import type {
 } from '@/lib/types';
 
 export async function getAdminDashboardStats(role: UserRole): Promise<DashboardStats> {
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     const store = getPreviewStore();
     return {
       pendaftarBaru:
@@ -85,7 +85,7 @@ export async function getAdminDashboardStats(role: UserRole): Promise<DashboardS
 }
 
 export async function getAllAdminNews(): Promise<NewsItem[]> {
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     return [...getPreviewStore().news].sort((a, b) => {
       const aDate = a.tanggal_terbit ?? a.updated_at ?? '';
       const bDate = b.tanggal_terbit ?? b.updated_at ?? '';
@@ -108,7 +108,7 @@ export async function getAllAdminNews(): Promise<NewsItem[]> {
 }
 
 export async function getAllAdminActivities(): Promise<ActivityItem[]> {
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     return [...getPreviewStore().activities].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
   }
 
@@ -125,7 +125,7 @@ export async function getAllAdminActivities(): Promise<ActivityItem[]> {
 }
 
 export async function getAllAdminPrograms(): Promise<Program[]> {
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     return [...getPreviewStore().programs].sort((a, b) => a.urutan - b.urutan);
   }
 
@@ -147,7 +147,7 @@ export async function getAllAdminSiteContent(): Promise<{
   info_pendaftaran: SiteContentInfoPendaftaran;
   kontak: SiteContentKontak;
 }> {
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     return getPreviewStore().siteContent;
   }
 
@@ -198,7 +198,7 @@ export async function getAdminRegistrations(filters?: {
 
   let rows: RegistrationRecord[] = [];
 
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     rows = [...getPreviewStore().registrations].sort((a, b) =>
       b.created_at.localeCompare(a.created_at)
     );
@@ -237,7 +237,7 @@ export async function getAdminRegistrations(filters?: {
 }
 
 export async function getAdminStaffAccounts(): Promise<StaffProfile[]> {
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     return getPreviewStore().users.map((u) => ({
       id: u.id,
       nama: u.nama,
@@ -264,7 +264,7 @@ export async function getAdminStaffAccounts(): Promise<StaffProfile[]> {
 }
 
 export async function getAdminKnowledgeEntries(): Promise<KnowledgeEntry[]> {
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     return [...getPreviewStore().knowledgeEntries].sort((a, b) =>
       (b.updated_at ?? b.created_at ?? '').localeCompare(a.updated_at ?? a.created_at ?? '')
     );
@@ -278,23 +278,17 @@ export async function getAdminKnowledgeEntries(): Promise<KnowledgeEntry[]> {
     .select('id, kategori, topik, isi, status, created_at, updated_at')
     .order('updated_at', { ascending: false });
 
-  if (error || !data) {
-    return [...getPreviewStore().knowledgeEntries].sort((a, b) =>
-      (b.updated_at ?? b.created_at ?? '').localeCompare(a.updated_at ?? a.created_at ?? '')
-    );
-  }
+  if (error || !data) return [];
   return data as KnowledgeEntry[];
 }
 
 export async function getApprovedKnowledgeEntries(): Promise<KnowledgeEntry[]> {
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     return getPreviewStore().knowledgeEntries.filter((entry) => entry.status === 'disetujui');
   }
 
   const supabase = createAdminSupabaseClient() ?? createPublicSupabaseClient();
-  if (!supabase) {
-    return getPreviewStore().knowledgeEntries.filter((entry) => entry.status === 'disetujui');
-  }
+  if (!supabase) return [];
 
   const { data, error } = await supabase
     .from('knowledge_entries')
@@ -302,9 +296,7 @@ export async function getApprovedKnowledgeEntries(): Promise<KnowledgeEntry[]> {
     .eq('status', 'disetujui')
     .order('updated_at', { ascending: false });
 
-  if (error || !data) {
-    return getPreviewStore().knowledgeEntries.filter((entry) => entry.status === 'disetujui');
-  }
+  if (error || !data) return [];
   return data as KnowledgeEntry[];
 }
 
@@ -313,7 +305,7 @@ export async function getAdminChatLogs(
 ): Promise<ChatLogEntry[]> {
   const filterJenis = jenis && jenis !== 'semua' ? jenis : null;
 
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     const logs = [...getPreviewStore().chatLogs].sort((a, b) =>
       b.waktu.localeCompare(a.waktu)
     );
@@ -334,12 +326,7 @@ export async function getAdminChatLogs(
   }
 
   const { data, error } = await query;
-  if (error || !data) {
-    const logs = [...getPreviewStore().chatLogs].sort((a, b) =>
-      b.waktu.localeCompare(a.waktu)
-    );
-    return filterJenis ? logs.filter((log) => log.jenis_hasil === filterJenis) : logs;
-  }
+  if (error || !data) return [];
   return data as ChatLogEntry[];
 }
 
@@ -363,23 +350,20 @@ export async function recordAnonymousChatLog(
   const sanitizedQuestion = pertanyaan.trim().slice(0, 500);
   if (!sanitizedQuestion) return;
 
-  if (!(await isSupabaseSchemaReady())) {
+  if (!isSupabaseConfigured()) {
     pushPreviewChatLog(sanitizedQuestion, jenis_hasil);
     return;
   }
 
   const supabase = createAdminSupabaseClient();
-  if (!supabase) {
-    pushPreviewChatLog(sanitizedQuestion, jenis_hasil);
-    return;
-  }
+  if (!supabase) return;
 
   const { error } = await supabase.from('chat_logs').insert({
     pertanyaan: sanitizedQuestion,
     jenis_hasil,
   });
   if (error) {
-    pushPreviewChatLog(sanitizedQuestion, jenis_hasil);
+    console.warn('Gagal menyimpan log chatbot ke Supabase.');
   }
 }
 

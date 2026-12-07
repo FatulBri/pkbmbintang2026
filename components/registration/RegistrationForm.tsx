@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ChevronDown } from 'lucide-react';
 import {
@@ -41,6 +41,9 @@ export function RegistrationForm({
     alamat: '',
     persetujuan_data: false,
   });
+
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
 
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -138,7 +141,7 @@ export function RegistrationForm({
       )}
 
       {/* Bagian 1 */}
-      <fieldset className="space-y-5">
+      <fieldset disabled={!interactive} className="space-y-5">
         <legend className="w-full border-b border-garis pb-2 font-serif text-xl font-semibold text-tinta">
           {t(locale, 'formApplicantSection')}
         </legend>
@@ -255,7 +258,7 @@ export function RegistrationForm({
       </fieldset>
 
       {/* Bagian 2 */}
-      <fieldset className="space-y-5">
+      <fieldset disabled={!interactive} className="space-y-5">
         <legend className="w-full border-b border-garis pb-2 font-serif text-xl font-semibold text-tinta">
           {t(locale, 'formGuardianSection')}
         </legend>
@@ -365,7 +368,7 @@ export function RegistrationForm({
       </fieldset>
 
       {/* Bagian 3: Persetujuan */}
-      <fieldset className="border-t border-garis pt-6">
+      <fieldset disabled={!interactive} className="border-t border-garis pt-6">
         <legend className="sr-only">{t(locale, 'formConsentLegend')}</legend>
         <label className="flex cursor-pointer items-start gap-3">
           <input
@@ -401,7 +404,7 @@ export function RegistrationForm({
       <div className="flex flex-wrap items-center gap-4 border-t border-garis pt-6">
         <button
           type="submit"
-          disabled={submitting}
+          disabled={!interactive || submitting}
           data-testid="form-reg-submit"
           className="inline-flex min-h-[48px] items-center justify-center rounded-[4px] bg-hijau px-7 py-3 text-base font-semibold text-kertas transition-colors duration-150 hover:bg-hijau-gelap disabled:cursor-not-allowed disabled:bg-tinta-redup"
         >

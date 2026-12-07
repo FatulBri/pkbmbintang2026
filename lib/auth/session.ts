@@ -8,7 +8,7 @@ import {
 } from '@/lib/auth/rbac';
 export { PREVIEW_SESSION_COOKIE };
 import { getPreviewStore } from '@/lib/preview/store';
-import { createServerSupabaseClient, isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { createServerSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import type { StaffProfile, UserRole } from '@/lib/types';
 
 export function isSameOriginHeaders(hdrs: Headers): boolean {
@@ -106,7 +106,7 @@ export function buildPreviewCookieOptions(req: Request) {
 }
 
 export async function getCurrentStaffSession(): Promise<StaffProfile | null> {
-  if (await isSupabaseSchemaReady()) {
+  if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
     if (!supabase) return null;
 

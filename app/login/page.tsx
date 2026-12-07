@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { getCurrentStaffSession } from '@/lib/auth/session';
 import { getPreviewStore } from '@/lib/preview/store';
-import { isSupabaseSchemaReady } from '@/lib/supabase/server';
+import { isSupabaseConfigured } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,12 +23,12 @@ export default async function LoginPage({
   }
 
   const sp = await searchParams;
-  const supabaseReady = await isSupabaseSchemaReady();
-  const initialNeedsBootstrap = !supabaseReady && getPreviewStore().users.length === 0;
+  const supabaseConfigured = isSupabaseConfigured();
+  const initialNeedsBootstrap = !supabaseConfigured && getPreviewStore().users.length === 0;
 
   return (
     <LoginForm
-      previewMode={!supabaseReady}
+      previewMode={!supabaseConfigured}
       initialNeedsBootstrap={initialNeedsBootstrap}
       nextPath={sp.next || '/admin'}
       initialReason={sp.reason}

@@ -418,8 +418,9 @@ export function ContentManager({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-semibold text-tinta">Nama Lembaga</label>
+              <label htmlFor="profil-nama-lembaga" className="block text-sm font-semibold text-tinta">Nama Lembaga</label>
               <input
+                id="profil-nama-lembaga"
                 type="text"
                 required
                 data-testid="content-profil-nama"
@@ -429,8 +430,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">NPSN</label>
+              <label htmlFor="profil-npsn" className="block text-sm font-semibold text-tinta">NPSN</label>
               <input
+                id="profil-npsn"
                 type="text"
                 required
                 value={profil.npsn}
@@ -439,8 +441,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Yayasan Penaung</label>
+              <label htmlFor="profil-yayasan-penaung" className="block text-sm font-semibold text-tinta">Yayasan Penaung</label>
               <input
+                id="profil-yayasan-penaung"
                 type="text"
                 required
                 value={profil.yayasan}
@@ -449,8 +452,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Izin Operasional</label>
+              <label htmlFor="profil-izin-operasional" className="block text-sm font-semibold text-tinta">Izin Operasional</label>
               <input
+                id="profil-izin-operasional"
                 type="text"
                 required
                 data-testid="content-profil-izin"
@@ -460,8 +464,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Status Lembaga</label>
+              <label htmlFor="profil-status-lembaga" className="block text-sm font-semibold text-tinta">Status Lembaga</label>
               <input
+                id="profil-status-lembaga"
                 type="text"
                 required
                 value={profil.status_lembaga}
@@ -470,8 +475,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Akreditasi</label>
+              <label htmlFor="profil-akreditasi" className="block text-sm font-semibold text-tinta">Akreditasi</label>
               <input
+                id="profil-akreditasi"
                 type="text"
                 required
                 value={profil.akreditasi}
@@ -480,8 +486,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Tahun Berdiri</label>
+              <label htmlFor="profil-tahun-berdiri" className="block text-sm font-semibold text-tinta">Tahun Berdiri</label>
               <input
+                id="profil-tahun-berdiri"
                 type="text"
                 required
                 value={profil.tahun_berdiri}
@@ -490,8 +497,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Ketua PKBM</label>
+              <label htmlFor="profil-ketua-pkbm" className="block text-sm font-semibold text-tinta">Ketua PKBM</label>
               <input
+                id="profil-ketua-pkbm"
                 type="text"
                 required
                 value={profil.ketua}
@@ -500,9 +508,10 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Foto Sekretariat / Lembaga</label>
+              <label htmlFor="profil-foto-sekretariat-lembaga" className="block text-sm font-semibold text-tinta">Foto Sekretariat / Lembaga</label>
               <div className="mt-1.5 flex gap-2">
                 <input
+                  id="profil-foto-sekretariat-lembaga"
                   type="text"
                   value={profil.foto_profil ?? ''}
                   onChange={(e) => setProfil({ ...profil, foto_profil: e.target.value || null })}
@@ -521,8 +530,9 @@ export function ContentManager({
               </div>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Keterangan Foto Profil</label>
+              <label htmlFor="profil-keterangan-foto-profil" className="block text-sm font-semibold text-tinta">Keterangan Foto Profil</label>
               <input
+                id="profil-keterangan-foto-profil"
                 type="text"
                 value={profil.foto_profil_keterangan ?? ''}
                 onChange={(e) =>
@@ -534,8 +544,9 @@ export function ContentManager({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-tinta">Sejarah Singkat</label>
+            <label htmlFor="profil-sejarah-singkat" className="block text-sm font-semibold text-tinta">Sejarah Singkat</label>
             <textarea
+              id="profil-sejarah-singkat"
               rows={4}
               required
               data-testid="content-profil-sejarah"
@@ -546,8 +557,9 @@ export function ContentManager({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-tinta">Visi Lembaga</label>
+            <label htmlFor="profil-visi-lembaga" className="block text-sm font-semibold text-tinta">Visi Lembaga</label>
             <textarea
+              id="profil-visi-lembaga"
               rows={2}
               required
               data-testid="content-profil-visi"
@@ -559,7 +571,7 @@ export function ContentManager({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold text-tinta">Daftar Misi</label>
+              <h3 className="text-sm font-semibold text-tinta">Daftar Misi</h3>
               <button
                 type="button"
                 onClick={() => setProfil({ ...profil, misi: [...profil.misi, ''] })}
@@ -574,6 +586,7 @@ export function ContentManager({
                 <input
                   type="text"
                   required
+                  aria-label={`Misi ${idx + 1}`}
                   value={misiItem}
                   onChange={(e) => {
                     const next = [...profil.misi];
@@ -649,8 +662,9 @@ export function ContentManager({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-semibold text-tinta">Nama Program</label>
+                  <label htmlFor="konten-nama-program" className="block text-sm font-semibold text-tinta">Nama Program</label>
                   <input
+                    id="konten-nama-program"
                     type="text"
                     required
                     data-testid="program-form-nama"
@@ -664,8 +678,9 @@ export function ContentManager({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-tinta">Slug</label>
+                  <label htmlFor="konten-slug" className="block text-sm font-semibold text-tinta">Slug</label>
                   <input
+                    id="konten-slug"
                     type="text"
                     required
                     data-testid="program-form-slug"
@@ -675,8 +690,9 @@ export function ContentManager({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-tinta">Jenjang Setara</label>
+                  <label htmlFor="konten-jenjang-setara" className="block text-sm font-semibold text-tinta">Jenjang Setara</label>
                   <input
+                    id="konten-jenjang-setara"
                     type="text"
                     required
                     value={progJenjang}
@@ -685,8 +701,9 @@ export function ContentManager({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-tinta">Kurikulum</label>
+                  <label htmlFor="konten-kurikulum" className="block text-sm font-semibold text-tinta">Kurikulum</label>
                   <input
+                    id="konten-kurikulum"
                     type="text"
                     required
                     value={progKurikulum}
@@ -695,8 +712,9 @@ export function ContentManager({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-tinta">Akreditasi</label>
+                  <label htmlFor="konten-akreditasi" className="block text-sm font-semibold text-tinta">Akreditasi</label>
                   <input
+                    id="konten-akreditasi"
                     type="text"
                     required
                     value={progAkreditasi}
@@ -705,8 +723,9 @@ export function ContentManager({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-tinta">Urutan Tampil</label>
+                  <label htmlFor="konten-urutan-tampil" className="block text-sm font-semibold text-tinta">Urutan Tampil</label>
                   <input
+                    id="konten-urutan-tampil"
                     type="number"
                     min={1}
                     max={99}
@@ -719,8 +738,9 @@ export function ContentManager({
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-tinta">Deskripsi Program</label>
+                <label htmlFor="konten-deskripsi-program" className="block text-sm font-semibold text-tinta">Deskripsi Program</label>
                 <textarea
+                  id="konten-deskripsi-program"
                   rows={4}
                   required
                   data-testid="program-form-deskripsi"
@@ -823,8 +843,9 @@ export function ContentManager({
           <h2 className="font-serif text-xl font-semibold text-tinta">Informasi Pendaftaran</h2>
 
           <div>
-            <label className="block text-sm font-semibold text-tinta">Ringkasan Pendaftaran</label>
+            <label htmlFor="konten-ringkasan-pendaftaran" className="block text-sm font-semibold text-tinta">Ringkasan Pendaftaran</label>
             <textarea
+              id="konten-ringkasan-pendaftaran"
               rows={3}
               required
               data-testid="content-info-ringkasan"
@@ -835,8 +856,9 @@ export function ContentManager({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-tinta">Jadwal Pendaftaran</label>
+            <label htmlFor="konten-jadwal-pendaftaran" className="block text-sm font-semibold text-tinta">Jadwal Pendaftaran</label>
             <textarea
+              id="konten-jadwal-pendaftaran"
               rows={2}
               required
               data-testid="content-info-jadwal"
@@ -848,7 +870,7 @@ export function ContentManager({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold text-tinta">Syarat Pendaftaran</label>
+              <h3 className="text-sm font-semibold text-tinta">Syarat Pendaftaran</h3>
               <button
                 type="button"
                 onClick={() => setInfo({ ...info, syarat: [...info.syarat, ''] })}
@@ -863,6 +885,7 @@ export function ContentManager({
                 <input
                   type="text"
                   required
+                  aria-label={`Syarat ${idx + 1}`}
                   value={s}
                   onChange={(e) => {
                     const next = [...info.syarat];
@@ -888,16 +911,17 @@ export function ContentManager({
           </div>
 
           <div className="space-y-3 border-t border-garis pt-4">
-            <label className="block text-sm font-semibold text-tinta">
+            <h3 className="block text-sm font-semibold text-tinta">
               Alur Pra-Pendaftaran Satu Pintu
-            </label>
+            </h3>
             {info.alur.map((step: RegistrationStep, idx: number) => (
               <div key={idx} className="grid grid-cols-1 gap-3 border border-garis bg-kertas p-4 sm:grid-cols-12">
                 <div className="sm:col-span-4">
-                  <label className="block text-xs font-semibold text-tinta-redup">
+                  <label htmlFor={`judul-langkah-${idx}`} className="block text-xs font-semibold text-tinta-redup">
                     Judul Langkah {idx + 1}
                   </label>
                   <input
+                    id={`judul-langkah-${idx}`}
                     type="text"
                     required
                     value={step.judul}
@@ -910,10 +934,11 @@ export function ContentManager({
                   />
                 </div>
                 <div className="sm:col-span-8">
-                  <label className="block text-xs font-semibold text-tinta-redup">
+                  <label htmlFor={`deskripsi-langkah-${idx}`} className="block text-xs font-semibold text-tinta-redup">
                     Deskripsi Langkah {idx + 1}
                   </label>
                   <input
+                    id={`deskripsi-langkah-${idx}`}
                     type="text"
                     required
                     value={step.deskripsi}
@@ -954,8 +979,9 @@ export function ContentManager({
           <h2 className="font-serif text-xl font-semibold text-tinta">Kontak &amp; Lokasi Resmi</h2>
 
           <div>
-            <label className="block text-sm font-semibold text-tinta">Alamat Sekretariat</label>
+            <label htmlFor="konten-alamat-sekretariat" className="block text-sm font-semibold text-tinta">Alamat Sekretariat</label>
             <textarea
+              id="konten-alamat-sekretariat"
               rows={2}
               required
               data-testid="content-kontak-alamat"
@@ -967,8 +993,9 @@ export function ContentManager({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-semibold text-tinta">Email Pengurus</label>
+              <label htmlFor="konten-email-pengurus" className="block text-sm font-semibold text-tinta">Email Pengurus</label>
               <input
+                id="konten-email-pengurus"
                 type="email"
                 required
                 value={kontak.email}
@@ -978,10 +1005,11 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">
+              <label htmlFor="konten-tampilan-nomor-whatsapp-pengurus-opsional" className="block text-sm font-semibold text-tinta">
                 Tampilan Nomor WhatsApp Pengurus (Opsional)
               </label>
               <input
+                id="konten-tampilan-nomor-whatsapp-pengurus-opsional"
                 type="text"
                 data-testid="content-kontak-wa-label"
                 value={kontak.nomor_whatsapp}
@@ -991,10 +1019,11 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">
+              <label htmlFor="konten-nomor-tujuan-tautan-whatsapp-opsional" className="block text-sm font-semibold text-tinta">
                 Nomor Tujuan Tautan WhatsApp (Opsional)
               </label>
               <input
+                id="konten-nomor-tujuan-tautan-whatsapp-opsional"
                 type="text"
                 data-testid="content-kontak-wa-tautan"
                 value={kontak.whatsapp_tautan}
@@ -1004,8 +1033,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Nama Akun Instagram</label>
+              <label htmlFor="konten-nama-akun-instagram" className="block text-sm font-semibold text-tinta">Nama Akun Instagram</label>
               <input
+                id="konten-nama-akun-instagram"
                 type="text"
                 required
                 value={kontak.instagram}
@@ -1014,10 +1044,11 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">
+              <label htmlFor="konten-url-instagram-opsional" className="block text-sm font-semibold text-tinta">
                 URL Instagram (Opsional)
               </label>
               <input
+                id="konten-url-instagram-opsional"
                 type="text"
                 value={kontak.instagram_url}
                 onChange={(e) => setKontak({ ...kontak, instagram_url: e.target.value })}
@@ -1026,8 +1057,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Nama Akun TikTok</label>
+              <label htmlFor="konten-nama-akun-tiktok" className="block text-sm font-semibold text-tinta">Nama Akun TikTok</label>
               <input
+                id="konten-nama-akun-tiktok"
                 type="text"
                 required
                 value={kontak.tiktok}
@@ -1036,8 +1068,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">URL TikTok (Opsional)</label>
+              <label htmlFor="konten-url-tiktok-opsional" className="block text-sm font-semibold text-tinta">URL TikTok (Opsional)</label>
               <input
+                id="konten-url-tiktok-opsional"
                 type="text"
                 value={kontak.tiktok_url}
                 onChange={(e) => setKontak({ ...kontak, tiktok_url: e.target.value })}
@@ -1046,8 +1079,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Jam Layanan Sekretariat</label>
+              <label htmlFor="konten-jam-layanan-sekretariat" className="block text-sm font-semibold text-tinta">Jam Layanan Sekretariat</label>
               <input
+                id="konten-jam-layanan-sekretariat"
                 type="text"
                 required
                 value={kontak.jam_layanan}
@@ -1056,8 +1090,9 @@ export function ContentManager({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-tinta">Label Peta Lokasi</label>
+              <label htmlFor="konten-label-peta-lokasi" className="block text-sm font-semibold text-tinta">Label Peta Lokasi</label>
               <input
+                id="konten-label-peta-lokasi"
                 type="text"
                 required
                 value={kontak.peta_label}
@@ -1068,10 +1103,11 @@ export function ContentManager({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-tinta">
+            <label htmlFor="konten-url-google-maps-opsional" className="block text-sm font-semibold text-tinta">
               URL Google Maps (Opsional)
             </label>
             <input
+              id="konten-url-google-maps-opsional"
               type="text"
               value={kontak.peta_url}
               onChange={(e) => setKontak({ ...kontak, peta_url: e.target.value })}
